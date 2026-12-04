@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { sectionMeta, viewerProfiles, type ProfileId, type SectionId } from '../data/portfolio';
 import { useSmoothScroll } from '../hooks/smoothScroll';
@@ -83,13 +83,11 @@ function ThemeGlyph({ theme }: { theme: PortfolioThemeId }) {
 export default function Navbar({
   order,
   profileId,
-  swarmMode = false,
   onSwitch,
   onOpenModes,
 }: {
   order: SectionId[];
   profileId: ProfileId;
-  swarmMode?: boolean;
   onSwitch: (id: ProfileId) => void;
   onOpenModes: () => void;
 }) {
@@ -105,19 +103,30 @@ export default function Navbar({
   const themeMenuRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<PortfolioThemeId>(readStoredTheme);
 
-  // Apply Full Portfolio themes strictly when inside Full Portfolio Mode (never in Swarm Mode or outside Full Portfolio)
-  useEffect(() => {
+  // Apply themes synchronously before paint so both Full Portfolio and Swarm Mode snapshot the active theme cleanly
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.remove('theme-light', 'theme-pikachu', 'theme-electric');
-    if (!swarmMode) {
-      if (theme === 'light') root.classList.add('theme-light');
-      else if (theme === 'pikachu') root.classList.add('theme-pikachu');
-      else if (theme === 'electric') root.classList.add('theme-electric');
-    }
+    if (theme === 'light') root.classList.add('theme-light');
+    else if (theme === 'pikachu') root.classList.add('theme-pikachu');
+    else if (theme === 'electric') root.classList.add('theme-electric');
     return () => {
       root.classList.remove('theme-light', 'theme-pikachu', 'theme-electric');
     };
-  }, [theme, swarmMode]);
+  }, [theme]);
+
+  useEffect(() => {
+    const onExternalTheme = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail === 'default' || detail === 'light' || detail === 'pikachu' || detail === 'electric') {
+        setTheme(detail);
+      } else {
+        setTheme(readStoredTheme());
+      }
+    };
+    window.addEventListener('kartikay:theme-change', onExternalTheme);
+    return () => window.removeEventListener('kartikay:theme-change', onExternalTheme);
+  }, []);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -158,7 +167,7 @@ export default function Navbar({
 
   const current = viewerProfiles.find((p) => p.id === profileId)!;
   const activeThemeMeta = PORTFOLIO_THEMES.find((t) => t.id === theme) ?? PORTFOLIO_THEMES[0];
-  const isLight = !swarmMode && theme === 'light';
+  const isLight = theme === 'light';
 
   const selectTheme = (next: PortfolioThemeId) => {
     setTheme(next);
@@ -197,94 +206,92 @@ export default function Navbar({
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          {!swarmMode && (
-            <div className="relative" ref={themeMenuRef}>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenu(false);
-                  setThemeMenu((v) => !v);
-                }}
-                aria-haspopup="menu"
-                aria-expanded={themeMenu}
-                aria-label={`Theme: ${activeThemeMeta.name}. Choose theme`}
-                title={`Theme: ${activeThemeMeta.name}`}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-accent transition hover:border-accent-2 hover:text-accent-2"
-              >
-                <ThemeGlyph theme={theme} />
-              </button>
+          <div className="relative" ref={themeMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setMenu(false);
+                setThemeMenu((v) => !v);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={themeMenu}
+              aria-label={`Theme: ${activeThemeMeta.name}. Choose theme`}
+              title={`Theme: ${activeThemeMeta.name}`}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-accent transition hover:border-accent-2 hover:text-accent-2"
+            >
+              <ThemeGlyph theme={theme} />
+            </button>
 
-              <AnimatePresence>
-                {themeMenu && (
-                  <motion.div
-                    role="menu"
-                    aria-label="Full Portfolio theme"
-                    initial={{ opacity: 0, y: -8, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className={`absolute right-0 top-12 w-60 origin-top-right rounded-xl border p-2 shadow-2xl backdrop-blur-xl ${
-                      isLight
-                        ? 'border-black/10 bg-white/96 shadow-[0_24px_60px_rgba(15,23,42,0.16)]'
-                        : 'border-white/10 bg-ink-2/95'
-                    }`}
-                  >
-                    <p className="px-3 pb-2 pt-1 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
-                    {PORTFOLIO_THEMES.map((t) => {
-                      const selected = t.id === theme;
-                      return (
-                        <button
-                          key={t.id}
-                          role="menuitemradio"
-                          aria-checked={selected}
-                          type="button"
-                          onClick={() => {
-                            selectTheme(t.id);
-                            setThemeMenu(false);
+            <AnimatePresence>
+              {themeMenu && (
+                <motion.div
+                  role="menu"
+                  aria-label="Portfolio theme"
+                  initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                  transition={{ duration: 0.22, ease: EASE }}
+                  className={`absolute right-0 top-12 w-60 origin-top-right rounded-xl border p-2 shadow-2xl backdrop-blur-xl ${
+                    isLight
+                      ? 'border-black/10 bg-white/96 shadow-[0_24px_60px_rgba(15,23,42,0.16)]'
+                      : 'border-white/10 bg-ink-2/95'
+                  }`}
+                >
+                  <p className="px-3 pb-2 pt-1 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
+                  {PORTFOLIO_THEMES.map((t) => {
+                    const selected = t.id === theme;
+                    return (
+                      <button
+                        key={t.id}
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        type="button"
+                        onClick={() => {
+                          selectTheme(t.id);
+                          setThemeMenu(false);
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                          selected
+                            ? isLight
+                              ? 'bg-black/[0.06]'
+                              : 'bg-white/[0.07]'
+                            : isLight
+                              ? 'hover:bg-black/[0.04]'
+                              : 'hover:bg-white/5'
+                        }`}
+                      >
+                        <span
+                          className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                          style={{
+                            background: t.swatchBg,
+                            borderColor: selected ? t.swatchAccent : 'rgba(128,128,128,0.28)',
                           }}
-                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
-                            selected
-                              ? isLight
-                                ? 'bg-black/[0.06]'
-                                : 'bg-white/[0.07]'
-                              : isLight
-                                ? 'hover:bg-black/[0.04]'
-                                : 'hover:bg-white/5'
-                          }`}
                         >
                           <span
-                            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-                            style={{
-                              background: t.swatchBg,
-                              borderColor: selected ? t.swatchAccent : 'rgba(128,128,128,0.28)',
-                            }}
-                          >
+                            className="h-3.5 w-3.5 rounded-full"
+                            style={{ background: t.swatchAccent, boxShadow: `0 0 10px ${t.swatchAccent}88` }}
+                          />
+                          {t.swatchDot && (
                             <span
-                              className="h-3.5 w-3.5 rounded-full"
-                              style={{ background: t.swatchAccent, boxShadow: `0 0 10px ${t.swatchAccent}88` }}
+                              className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full"
+                              style={{ background: t.swatchDot }}
                             />
-                            {t.swatchDot && (
-                              <span
-                                className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full"
-                                style={{ background: t.swatchDot }}
-                              />
-                            )}
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2 text-sm font-medium text-bone">
+                            <span>{t.name}</span>
+                            {selected && <span className="text-xs text-accent">✓</span>}
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2 text-sm font-medium text-bone">
-                              <span>{t.name}</span>
-                              {selected && <span className="text-xs text-accent">✓</span>}
-                            </span>
-                            <span className="block text-[11px] text-smoke">{t.subtitle}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
+                          <span className="block text-[11px] text-smoke">{t.subtitle}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           <button
             type="button"
@@ -422,30 +429,28 @@ export default function Navbar({
               </motion.button>
             ))}
 
-            {!swarmMode && (
-              <div className={`mt-3 border-t pt-4 ${isLight ? 'border-black/10' : 'border-white/10'}`}>
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
-                <div className="flex flex-wrap gap-2">
-                  {PORTFOLIO_THEMES.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => selectTheme(t.id)}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                        t.id === theme
-                          ? 'border-accent bg-accent/15 text-bone'
-                          : isLight
-                            ? 'border-black/15 text-mist'
-                            : 'border-white/15 text-mist'
-                      }`}
-                    >
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.swatchAccent }} />
-                      <span>{t.name}</span>
-                    </button>
-                  ))}
-                </div>
+            <div className={`mt-3 border-t pt-4 ${isLight ? 'border-black/10' : 'border-white/10'}`}>
+              <p className="mb-2.5 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
+              <div className="flex flex-wrap gap-2">
+                {PORTFOLIO_THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => selectTheme(t.id)}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                      t.id === theme
+                        ? 'border-accent bg-accent/15 text-bone'
+                        : isLight
+                          ? 'border-black/15 text-mist'
+                          : 'border-white/15 text-mist'
+                    }`}
+                  >
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.swatchAccent }} />
+                    <span>{t.name}</span>
+                  </button>
+                ))}
               </div>
-            )}
+            </div>
 
             <motion.button
               type="button"

@@ -1541,6 +1541,8 @@
 .hud button.snd{display:flex;align-items:center;gap:6px;padding:6px 8px}
 .hud button.snd.off{color:#8a8a8a}
 .hud button.snd.tap{background:#0D99FF;animation:hudpulse 1.6s ease-in-out infinite}
+.hud button.thm{display:flex;align-items:center;gap:6px;padding:7px 10px}
+.hud button.thm u{width:8px;height:8px;border-radius:99px;display:inline-block;text-decoration:none;flex-shrink:0}
 @keyframes hudpulse{50%{box-shadow:0 0 0 4px rgba(13,153,255,.28)}}
 `;
 
@@ -1641,6 +1643,7 @@
   <div class="dots"></div>
   <div class="txt"><span class="status">Scanning page…</span></div>
   <div class="bar"><i></i></div>
+  <button data-a="theme" class="thm" title="Switch theme (Lime · Light · Pikachu Gold · Amber)"></button>
   <button data-a="tour" title="Auto-scroll while the swarm builds">Tour</button>
   <button data-a="speed" title="Build speed">1×</button>
   <button data-a="sound" class="snd" title="Sound (M)"></button>
@@ -3626,8 +3629,49 @@
           this.speedIx = (this.speedIx + 1) % this.speeds.length;
           this.engine.speed = this.speeds[this.speedIx];
           b.textContent = this.speeds[this.speedIx] + "×";
+        } else if (a === "theme") {
+          const order = ["default", "light", "pikachu", "electric"];
+          let cur = "default";
+          try {
+            cur = window.localStorage.getItem("kartikay-color-theme") || "default";
+          } catch (_) {}
+          const next = order[(Math.max(0, order.indexOf(cur)) + 1) % order.length];
+          try {
+            window.localStorage.setItem("kartikay-color-theme", next);
+          } catch (_) {}
+          const freeze = document.createElement("style");
+          freeze.textContent = "*,*::before,*::after,html,body{transition:none !important}";
+          document.head.appendChild(freeze);
+          const rootEl = document.documentElement;
+          rootEl.classList.remove("theme-light", "theme-pikachu", "theme-electric");
+          if (next === "light") rootEl.classList.add("theme-light");
+          else if (next === "pikachu") rootEl.classList.add("theme-pikachu");
+          else if (next === "electric") rootEl.classList.add("theme-electric");
+          window.dispatchEvent(new CustomEvent("kartikay:theme-change", { detail: next }));
+          void document.body.offsetHeight;
+          freeze.remove();
+          lastShot = null;
+          restart();
         }
       });
+      this.renderThemeBtn();
+    }
+
+    renderThemeBtn() {
+      const b = this.view.root.querySelector('[data-a="theme"]');
+      if (!b) return;
+      let cur = "default";
+      try {
+        cur = window.localStorage.getItem("kartikay-color-theme") || "default";
+      } catch (_) {}
+      const meta = {
+        default: { label: "Lime", color: "#b9ff4a" },
+        light: { label: "Light", color: "#16a34a" },
+        pikachu: { label: "Pikachu", color: "#ffd60a" },
+        electric: { label: "Amber", color: "#f5bd45" },
+      }[cur] || { label: "Lime", color: "#b9ff4a" };
+      b.innerHTML = `<u style="background:${meta.color};box-shadow:0 0 8px ${meta.color}"></u><span>${meta.label}</span>`;
+      b.title = `Theme: ${meta.label} — click to cycle (Lime · Light · Pikachu Gold · Amber)`;
     }
 
     unlockSound() {

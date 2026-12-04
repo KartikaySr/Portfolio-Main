@@ -168,7 +168,6 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
           <Navbar
             order={order}
             profileId={profileId}
-            swarmMode={swarmMode}
             onSwitch={pickProfile}
             onOpenModes={() => {
               if (swarmMode) {
