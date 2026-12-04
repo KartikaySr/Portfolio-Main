@@ -6,7 +6,17 @@ import { SeriesMark } from './Poster';
 import { ProfileAvatar } from './ProfileSelector';
 import { EASE } from './fx';
 
-export default function Navbar({ order, profileId, onSwitch }: { order: SectionId[]; profileId: ProfileId; onSwitch: (id: ProfileId) => void }) {
+export default function Navbar({
+  order,
+  profileId,
+  onSwitch,
+  onOpenModes,
+}: {
+  order: SectionId[];
+  profileId: ProfileId;
+  onSwitch: (id: ProfileId) => void;
+  onOpenModes: () => void;
+}) {
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -110,6 +120,14 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
           </button>
           <button
             type="button"
+            onClick={onOpenModes}
+            title="Return to mode selector"
+            className="hidden rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] text-bone transition hover:border-accent-2 hover:text-accent-2 sm:inline-flex sm:items-center sm:gap-1.5"
+          >
+            <span aria-hidden className="text-accent">⇄</span> MODES
+          </button>
+          <button
+            type="button"
             onClick={() => go('contact')}
             className="hidden rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold tracking-[0.14em] text-bone transition hover:border-accent-2 hover:text-accent-2 sm:block"
           >
@@ -158,6 +176,24 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
                       </span>
                     </button>
                   ))}
+                  <div className="my-1.5 border-t border-white/10" />
+                  <button
+                    role="menuitem"
+                    type="button"
+                    onClick={() => {
+                      setMenu(false);
+                      onOpenModes();
+                    }}
+                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-white/5"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-sm text-accent">
+                      ⇄
+                    </span>
+                    <span>
+                      <span className="block text-sm font-medium text-bone">Switch Mode</span>
+                      <span className="block text-[11px] text-smoke">Full · Swarm · River View</span>
+                    </span>
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -198,6 +234,19 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
                 {l.label}
               </motion.button>
             ))}
+            <motion.button
+              type="button"
+              onClick={() => {
+                setMobileNav(false);
+                onOpenModes();
+              }}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.45 }}
+              className="mt-2 block w-full border-t border-white/10 pt-4 text-left font-display text-3xl tracking-wide text-accent"
+            >
+              ⇄ Switch Mode
+            </motion.button>
           </motion.nav>
         )}
       </AnimatePresence>

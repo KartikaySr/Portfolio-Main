@@ -20,6 +20,7 @@ type StoryProModeProps = {
   onBack: () => void;
 };
 
+type InteractionMode = 'ppt' | 'video' | 'cursor';
 type DossierTab = 'projects' | 'journey' | 'skills' | 'credentials' | 'profile';
 
 type ChapterMeta = {
@@ -39,10 +40,10 @@ const STORY_CHAPTERS: ChapterMeta[] = [
   {
     id: 'office',
     num: '01',
-    title: 'The Last Boring Portfolio',
+    title: 'River View — Intro',
     transition: 'Kinetic Breakout',
-    summary: 'Starts as a static résumé slide, deletes the flat bullets, and breaks open into 3D engineering.',
-    accent: '#b9ff4a',
+    summary: 'Opens with Kartikay’s portrait and flat bullets, then shatters the static slide into 3D engineering.',
+    accent: '#38bdf8',
     defaultTab: 'profile',
     contextLabel: 'Kartikay Srivastava · B.Tech CSE (AI & ML) · CGPA 8.72/10',
     tags: ['Jaipur, India', 'JECRC University', 'Full-Stack · AI/ML'],
@@ -99,7 +100,7 @@ const STORY_CHAPTERS: ChapterMeta[] = [
     title: 'GridForge-AI',
     transition: 'Split Flaps',
     summary: '30-step chain scaling from desk macro to monolith — modeling a 14-stage energy evidence chain & 236 tests.',
-    accent: '#b9ff4a',
+    accent: '#38bdf8',
     projectId: 'gridforge',
     defaultTab: 'projects',
     contextLabel: 'Featured System: GridForge-AI · 14 Stages · 236 Tests · 3,995 Rows',
@@ -180,7 +181,7 @@ const STORY_CHAPTERS: ChapterMeta[] = [
     title: "Let's Build",
     transition: 'Portal Finale',
     summary: 'Types direct contact, frames the viewport, and tilts by one degree — ready to ship together.',
-    accent: '#b9ff4a',
+    accent: '#38bdf8',
     defaultTab: 'profile',
     contextLabel: `${profile.email} · Open to SWE / Backend / Applied AI Roles`,
     tags: ['Direct Contact', 'SDE Résumé PDF', 'GitHub · LinkedIn'],
@@ -197,6 +198,7 @@ type DeckState = {
   notes: string;
   auto: boolean;
   muted: boolean;
+  progress: number;
 };
 
 export default function StoryProMode({ onBack }: StoryProModeProps) {
@@ -206,17 +208,20 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
   const smallScreen = useMedia('(max-width: 767px)');
 
   const [deckReady, setDeckReady] = useState(false);
+  const [interactionMode, setInteractionMode] = useState<InteractionMode>('ppt');
+  const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [deckState, setDeckState] = useState<DeckState>({
     scene: 'office',
     index: 0,
     beat: 0,
     beatCount: 3,
     total: 13,
-    title: '01 · The Last Boring Portfolio',
+    title: '01 · River View — Kartikay Srivastava',
     notes:
       'I am Kartikay Srivastava — a Jaipur-based Software Engineer and B.Tech CSE (AI & ML) undergraduate at JECRC University (CGPA 8.72/10). Most portfolios hand you a static list of bullets.',
     auto: false,
     muted: false,
+    progress: 0,
   });
 
   const [idle, setIdle] = useState(false);
@@ -238,7 +243,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
     if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
     idleTimerRef.current = window.setTimeout(() => {
       setIdle(true);
-    }, 3200);
+    }, 3400);
   }, []);
 
   useEffect(() => {
@@ -261,20 +266,45 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
     }, 30);
   }, [sendDeckCommand]);
 
-  const openContextualDossier = useCallback(
-    (chapter: ChapterMeta) => {
-      if (chapter.projectId) {
-        setSelectedProjectId(chapter.projectId);
-        setDossierTab('projects');
-      } else {
-        setDossierTab(chapter.defaultTab);
+  const switchInteractionMode = useCallback(
+    (nextMode: InteractionMode) => {
+      wakeChrome();
+      if (nextMode === 'video' && interactionMode === 'video') {
+        // Clicking "Play as a Video" again toggles play/pause (or replays if finished)
+        const atEnd = deckState.index >= STORY_CHAPTERS.length - 1 && deckState.beat >= deckState.beatCount - 1;
+        if (atEnd && !deckState.auto) {
+          sendDeckCommand('replayVideo');
+        } else {
+          sendDeckCommand('auto', { value: !deckState.auto });
+        }
+        focusStage();
+        return;
       }
-      setChaptersOpen(false);
-      setResumeOpen(false);
-      setDossierOpen(true);
+      setInteractionMode(nextMode);
+      sendDeckCommand('setMode', { mode: nextMode, play: nextMode === 'video' });
+      focusStage();
     },
-    [],
+    [deckState.auto, deckState.beat, deckState.beatCount, deckState.index, focusStage, interactionMode, sendDeckCommand, wakeChrome],
   );
+
+  const openContextualDossier = useCallback((chapter: ChapterMeta) => {
+    if (chapter.projectId) {
+      setSelectedProjectId(chapter.projectId);
+      setDossierTab('projects');
+    } else {
+      setDossierTab(chapter.defaultTab);
+    }
+    setChaptersOpen(false);
+    setResumeOpen(false);
+    setDossierOpen(true);
+  }, []);
+
+  const openProfileCard = useCallback(() => {
+    setDossierTab('profile');
+    setChaptersOpen(false);
+    setResumeOpen(false);
+    setDossierOpen(true);
+  }, []);
 
   const toggleFullscreen = useCallback(() => {
     const el = rootRef.current ?? document.documentElement;
@@ -292,16 +322,21 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
       if (data.type === 'story-pro:ready') {
         setDeckReady(true);
+        sendDeckCommand('setMode', { mode: interactionMode, play: interactionMode === 'video' });
         return;
       }
 
       if (data.type === 'story-pro:activity') {
         wakeChrome();
+        if (typeof data.mx === 'number' && typeof data.my === 'number') {
+          setCursorCoords({ x: data.mx, y: data.my });
+        }
         return;
       }
 
       if (data.type === 'story-pro:state') {
         setDeckReady(true);
+        const nextAuto = Boolean(data.auto);
         setDeckState({
           scene: data.scene,
           index: data.index,
@@ -310,10 +345,13 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           total: data.total || 13,
           title: data.title,
           notes: data.notes || '',
-          auto: Boolean(data.auto),
+          auto: nextAuto,
           muted: Boolean(data.muted),
+          progress: typeof data.progress === 'number' ? data.progress : (data.index || 0) / 13,
         });
-        wakeChrome();
+        if (nextAuto && interactionMode !== 'video') {
+          setInteractionMode('video');
+        }
         return;
       }
 
@@ -359,7 +397,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [deckState.index, toggleFullscreen, wakeChrome]);
+  }, [deckState.index, interactionMode, sendDeckCommand, toggleFullscreen, wakeChrome]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -371,11 +409,15 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           setHelpOpen(false);
           focusStage();
         }
+      } else if (!hasOverlay) {
+        if (e.key === '1') switchInteractionMode('ppt');
+        else if (e.key === '2') switchInteractionMode('video');
+        else if (e.key === '3') switchInteractionMode('cursor');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [chaptersOpen, dossierOpen, resumeOpen, helpOpen, focusStage]);
+  }, [chaptersOpen, dossierOpen, resumeOpen, helpOpen, hasOverlay, focusStage, switchInteractionMode]);
 
   const selectedProject = useMemo(
     () => projects.find((p) => p.id === selectedProjectId) ?? projects[0],
@@ -392,30 +434,71 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
     }
   };
 
+  const handleVideoScrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const scaled = frac * STORY_CHAPTERS.length;
+    const chIdx = Math.min(STORY_CHAPTERS.length - 1, Math.floor(scaled));
+    const targetChapter = STORY_CHAPTERS[chIdx];
+    sendDeckCommand('jump', {
+      target: targetChapter.id,
+      beat: 0,
+      keepAuto: true,
+    });
+    focusStage();
+  };
+
+  const progressPercent = Math.round(
+    Math.max(
+      0,
+      Math.min(
+        100,
+        (deckState.progress || (deckState.index + (deckState.beat + 0.5) / Math.max(1, deckState.beatCount)) / 13) *
+          100,
+      ),
+    ),
+  );
+
   return (
     <div
       ref={rootRef}
-      className={`story-pro-root ${idle ? 'is-idle' : ''} ${hasOverlay || helpOpen || notesOpen ? 'has-panel' : ''}`}
+      className={`story-pro-root mode-${interactionMode} ${idle ? 'is-idle' : ''} ${
+        hasOverlay || helpOpen || notesOpen ? 'has-panel' : ''
+      }`}
       onPointerMove={wakeChrome}
     >
-      {/* Full-window 60fps WebGL2 3D Presentation Engine */}
+      {/* Full-window 60fps WebGL2 3D River View Engine */}
       <iframe
         ref={iframeRef}
         src="/the-last-boring-portfolio.html?quick"
-        title="Kartikay Srivastava — Story Pro 3D Presentation"
+        title="Kartikay Srivastava — River View 3D Interactive Story"
         className="story-pro-stage-frame"
         allow="autoplay; fullscreen"
         onLoad={() => focusStage()}
       />
 
-      {/* Top Cinema Control Bar */}
+      {/* Top Precision-Aligned 3-Zone Bar */}
       <header className="story-pro-topbar story-pro-chrome">
+        {/* ZONE 1 (LEFT): Kartikay Portrait + River View Identity & Chapter Selector */}
         <div className="story-pro-brand-cluster">
-          <span className="story-pro-avatar">
-            <img src={profile.portrait.src} alt={profile.portrait.alt} />
-          </span>
+          <button
+            type="button"
+            className="story-pro-avatar-btn"
+            onClick={openProfileCard}
+            title="Kartikay Srivastava — Open Profile & Highlights"
+          >
+            <span className="story-pro-avatar">
+              <img src={profile.portrait.src} alt={profile.portrait.alt} />
+            </span>
+            <span className="story-pro-avatar-status" aria-hidden="true" />
+          </button>
+
           <div className="story-pro-id-copy">
-            <span className="story-pro-kicker">Story Pro Mode · 3D Deck</span>
+            <div className="story-pro-kicker-row">
+              <span className="story-pro-kicker">River View</span>
+              <span className="story-pro-kicker-sep">·</span>
+              <span className="story-pro-owner-name story-pro-hide-mobile">{profile.fullName}</span>
+            </div>
             <button
               type="button"
               className="story-pro-chapter-trigger"
@@ -426,8 +509,8 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               }}
               title="Open all 13 chapters (O)"
             >
-              <span>
-                {currentChapter.num} / 13 · {currentChapter.title}
+              <span className="story-pro-chapter-label">
+                {currentChapter.num}/13 · {currentChapter.title}
               </span>
               <span className="story-pro-beats" aria-label={`Beat ${deckState.beat + 1} of ${deckState.beatCount}`}>
                 {Array.from({ length: deckState.beatCount }).map((_, idx) => (
@@ -439,11 +522,58 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   />
                 ))}
               </span>
-              <span style={{ opacity: 0.6, fontSize: 10 }}>▾</span>
+              <span className="story-pro-caret">▾</span>
             </button>
           </div>
         </div>
 
+        {/* ZONE 2 (CENTER): Signature 3-Mode Experience Switcher */}
+        <nav className="story-pro-mode-dock" aria-label="River View interaction mode">
+          <button
+            type="button"
+            className={`story-pro-mode-pill ${interactionMode === 'ppt' ? 'is-selected' : ''}`}
+            onClick={() => switchInteractionMode('ppt')}
+            title="Step through chapters & beats manually like a presentation (1)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2.5" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+            <span>Interact as a PPT</span>
+          </button>
+
+          <button
+            type="button"
+            className={`story-pro-mode-pill story-pro-mode-video ${interactionMode === 'video' ? 'is-selected' : ''} ${
+              interactionMode === 'video' && deckState.auto ? 'is-playing' : ''
+            }`}
+            onClick={() => switchInteractionMode('video')}
+            title="Automatically play all 13 3D chapters from start to finish as a continuous film (2)"
+          >
+            {interactionMode === 'video' && deckState.auto ? (
+              <span className="story-pro-live-pulse" aria-hidden="true" />
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5.5v13l11-6.5-11-6.5z" />
+              </svg>
+            )}
+            <span>{interactionMode === 'video' && deckState.auto ? 'Playing as Video' : 'Play as a Video'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`story-pro-mode-pill ${interactionMode === 'cursor' ? 'is-selected' : ''}`}
+            onClick={() => switchInteractionMode('cursor')}
+            title="Sweep cursor to orbit 3D depth & scroll to flow across chapters (3)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+            </svg>
+            <span>Explore through Cursor</span>
+          </button>
+        </nav>
+
+        {/* ZONE 3 (RIGHT): Portfolio Evidence, Chapters, Sound, Résumé & Modes */}
         <div className="story-pro-actions">
           <button
             type="button"
@@ -457,13 +587,13 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               }
             }}
           >
-            <span>✦ Portfolio Dossier</span>
-            <span className="story-pro-kbd story-pro-hide-mobile">E</span>
+            <span>✦ Dossier</span>
+            <span className="story-pro-kbd story-pro-hide-compact">E</span>
           </button>
 
           <button
             type="button"
-            className={`story-pro-btn ${chaptersOpen ? 'is-active' : ''}`}
+            className={`story-pro-btn story-pro-hide-mobile ${chaptersOpen ? 'is-active' : ''}`}
             onClick={() => {
               setDossierOpen(false);
               setResumeOpen(false);
@@ -471,44 +601,20 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             }}
           >
             <span>Chapters</span>
-            <span className="story-pro-kbd story-pro-hide-mobile">O</span>
+            <span className="story-pro-kbd story-pro-hide-compact">O</span>
           </button>
 
           <button
             type="button"
-            className={`story-pro-btn story-pro-hide-mobile ${notesOpen ? 'is-active' : ''}`}
-            onClick={() => {
-              setNotesOpen((v) => !v);
-              focusStage();
-            }}
-          >
-            <span>Narration</span>
-            <span className="story-pro-kbd">N</span>
-          </button>
-
-          <button
-            type="button"
-            className={`story-pro-btn story-pro-hide-mobile ${deckState.auto ? 'is-active' : ''}`}
-            onClick={() => {
-              sendDeckCommand('auto');
-              focusStage();
-            }}
-            title="Autoplay presentation (A)"
-          >
-            <span>{deckState.auto ? '⏸ Auto' : '▶ Auto'}</span>
-            <span className="story-pro-kbd">A</span>
-          </button>
-
-          <button
-            type="button"
-            className={`story-pro-btn story-pro-hide-mobile ${!deckState.muted ? 'is-active' : ''}`}
+            className={`story-pro-btn story-pro-icon-btn story-pro-hide-mobile ${!deckState.muted ? 'is-active' : ''}`}
             onClick={() => {
               sendDeckCommand('mute');
               focusStage();
             }}
-            title="Toggle procedural sound (M)"
+            title={deckState.muted ? 'Unmute procedural WebAudio (M)' : 'Mute procedural WebAudio (M)'}
+            aria-label={deckState.muted ? 'Unmute sound' : 'Mute sound'}
           >
-            <span>{deckState.muted ? '🔇 Muted' : '🔊 Sound'}</span>
+            <span>{deckState.muted ? '🔇' : '🔊'}</span>
           </button>
 
           <button
@@ -521,41 +627,56 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             }}
           >
             <span>⤓ Résumé</span>
-            <span className="story-pro-kbd story-pro-hide-mobile">R</span>
           </button>
 
           <button
             type="button"
-            className={`story-pro-btn story-pro-hide-mobile ${helpOpen ? 'is-active' : ''}`}
+            className={`story-pro-btn story-pro-icon-btn story-pro-hide-mobile ${helpOpen ? 'is-active' : ''}`}
             onClick={() => {
               setHelpOpen((v) => !v);
               focusStage();
             }}
             aria-label="Controls help"
+            title="Controls & Shortcuts (?)"
           >
             <span>?</span>
           </button>
 
-          <button type="button" className="story-pro-btn" onClick={onBack}>
-            <span>↗ Change view</span>
+          <button
+            type="button"
+            className="story-pro-btn story-pro-modes-exit"
+            onClick={onBack}
+            title="Return to Choose Your View"
+          >
+            <span>⇄ Modes</span>
           </button>
         </div>
       </header>
 
-      {/* Director / Story Narration Ribbon */}
+      {/* Story Narration / Cinema Subtitles Ribbon */}
       {notesOpen && !hasOverlay && deckState.notes && (
         <aside className="story-pro-notes-bar" aria-live="polite">
           <div className="story-pro-notes-head">
             <span>
-              Chapter {currentChapter.num} · Beat {deckState.beat + 1}/{deckState.beatCount} · Story Narration
+              River View · Ch. {currentChapter.num} · Beat {deckState.beat + 1}/{deckState.beatCount}
             </span>
-            <button
-              type="button"
-              style={{ all: 'unset', cursor: 'pointer', color: '#b9ff4a' }}
-              onClick={() => openContextualDossier(currentChapter)}
-            >
-              Inspect linked evidence ↗
-            </button>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              <button
+                type="button"
+                style={{ all: 'unset', cursor: 'pointer', color: '#38bdf8', fontWeight: 700 }}
+                onClick={() => openContextualDossier(currentChapter)}
+              >
+                Inspect evidence ↗
+              </button>
+              <button
+                type="button"
+                style={{ all: 'unset', cursor: 'pointer', color: '#9ba3b5' }}
+                onClick={() => setNotesOpen(false)}
+                title="Hide narration (N)"
+              >
+                ✕
+              </button>
+            </div>
           </div>
           <p>{deckState.notes}</p>
         </aside>
@@ -567,13 +688,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           <button type="button" className="story-pro-btn story-pro-btn-accent" onClick={copyEmail}>
             {copiedEmail ? '✓ Copied kartikaymg57@gmail.com' : `✉ Copy ${profile.email}`}
           </button>
-          <button
-            type="button"
-            className="story-pro-btn"
-            onClick={() => {
-              setResumeOpen(true);
-            }}
-          >
+          <button type="button" className="story-pro-btn" onClick={() => setResumeOpen(true)}>
             ⤓ View SDE Résumé
           </button>
           <a className="story-pro-btn" href={profile.links.github} target="_blank" rel="noreferrer">
@@ -586,20 +701,21 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             type="button"
             className="story-pro-btn"
             onClick={() => {
-              sendDeckCommand('jump', { target: 'office', beat: 0 });
+              sendDeckCommand('replayVideo');
+              setInteractionMode('video');
               focusStage();
             }}
           >
-            ↺ Replay Ch. 01
+            ↺ Replay Full Video
           </button>
         </div>
       )}
 
       {/* Shortcuts Help Popover */}
       {helpOpen && !hasOverlay && (
-        <aside className="story-pro-help-card" role="dialog" aria-label="Story Pro controls">
+        <aside className="story-pro-help-card" role="dialog" aria-label="River View controls">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <strong style={{ fontSize: 14, color: '#fff' }}>Story Pro Controls</strong>
+            <strong style={{ fontSize: 14, color: '#fff' }}>River View Controls</strong>
             <button
               type="button"
               style={{ all: 'unset', cursor: 'pointer', color: '#9ba3b5', fontSize: 14 }}
@@ -609,18 +725,18 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             </button>
           </div>
           <div className="story-pro-help-grid">
-            <span className="story-pro-kbd">Space / → / Click</span>
+            <span className="story-pro-kbd">1 / 2 / 3</span>
+            <span style={{ color: '#cfd5e2' }}>Switch PPT / Video / Cursor modes</span>
+            <span className="story-pro-kbd">Space / →</span>
             <span style={{ color: '#cfd5e2' }}>Next beat or 3D chapter</span>
-            <span className="story-pro-kbd">← / Right-click</span>
+            <span className="story-pro-kbd">←</span>
             <span style={{ color: '#cfd5e2' }}>Previous beat or chapter</span>
-            <span className="story-pro-kbd">E</span>
-            <span style={{ color: '#cfd5e2' }}>Open Portfolio Dossier &amp; Case Studies</span>
-            <span className="story-pro-kbd">O</span>
-            <span style={{ color: '#cfd5e2' }}>All 13 3D Storyboard Chapters</span>
-            <span className="story-pro-kbd">N</span>
-            <span style={{ color: '#cfd5e2' }}>Toggle live Story Narration</span>
-            <span className="story-pro-kbd">A / M</span>
-            <span style={{ color: '#cfd5e2' }}>Toggle Autoplay / WebAudio Sound</span>
+            <span className="story-pro-kbd">Scroll ↕</span>
+            <span style={{ color: '#cfd5e2' }}>Flow chapters in Cursor mode</span>
+            <span className="story-pro-kbd">E / O</span>
+            <span style={{ color: '#cfd5e2' }}>Open Portfolio Dossier / All Chapters</span>
+            <span className="story-pro-kbd">N / M</span>
+            <span style={{ color: '#cfd5e2' }}>Toggle Narration / WebAudio Sound</span>
             <span className="story-pro-kbd">R / F</span>
             <span style={{ color: '#cfd5e2' }}>Open Résumé PDF / Fullscreen</span>
             <span className="story-pro-kbd">Drag ↔</span>
@@ -629,7 +745,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
         </aside>
       )}
 
-      {/* Bottom Context Pill + Prev/Next Transport */}
+      {/* Bottom Context Pill + Mode-Adaptive Transport */}
       <div className="story-pro-bottombar story-pro-chrome">
         <button
           type="button"
@@ -637,41 +753,166 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           onClick={() => openContextualDossier(currentChapter)}
           title="Inspect portfolio evidence for this chapter"
         >
-          <span className="story-pro-context-dot" style={{ color: currentChapter.accent, background: currentChapter.accent }} />
+          <span
+            className="story-pro-context-dot"
+            style={{ color: currentChapter.accent, background: currentChapter.accent }}
+          />
           <span className="story-pro-context-text">
-            <strong>{deckReady ? currentChapter.contextLabel : 'Initializing WebGL2 3D Story Engine…'}</strong>
+            <strong>{deckReady ? currentChapter.contextLabel : 'Initializing River View WebGL2 Engine…'}</strong>
           </span>
           <span className="story-pro-context-cta story-pro-hide-mobile">Inspect ↗</span>
         </button>
 
-        <div className="story-pro-transport">
-          <button
-            type="button"
-            className="story-pro-btn"
-            onClick={() => {
-              sendDeckCommand('back');
-              focusStage();
-            }}
-            aria-label="Previous beat"
-          >
-            ← Prev
-          </button>
-          <button
-            type="button"
-            className="story-pro-btn story-pro-btn-accent"
-            onClick={() => {
-              sendDeckCommand('advance');
-              focusStage();
-            }}
-            aria-label="Next beat"
-          >
-            Next →
-          </button>
-        </div>
+        {/* MODE 1 TRANSPORT: INTERACT AS A PPT */}
+        {interactionMode === 'ppt' && (
+          <div className="story-pro-transport">
+            <button
+              type="button"
+              className={`story-pro-btn story-pro-hide-mobile ${notesOpen ? 'is-active' : ''}`}
+              onClick={() => {
+                setNotesOpen((v) => !v);
+                focusStage();
+              }}
+              title="Toggle slide narration notes (N)"
+            >
+              <span>Notes</span>
+              <span className="story-pro-kbd">N</span>
+            </button>
+            <button
+              type="button"
+              className="story-pro-btn"
+              onClick={() => {
+                sendDeckCommand('back');
+                focusStage();
+              }}
+              aria-label="Previous slide beat"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              className="story-pro-btn story-pro-btn-accent"
+              onClick={() => {
+                sendDeckCommand('advance');
+                focusStage();
+              }}
+              aria-label="Next slide beat"
+            >
+              Next Slide →
+            </button>
+          </div>
+        )}
+
+        {/* MODE 2 TRANSPORT: PLAY AS A VIDEO */}
+        {interactionMode === 'video' && (
+          <div className="story-pro-video-bar" role="region" aria-label="Video playback controls">
+            <button
+              type="button"
+              className="story-pro-video-toggle"
+              onClick={() => {
+                const atEnd =
+                  deckState.index >= STORY_CHAPTERS.length - 1 && deckState.beat >= deckState.beatCount - 1;
+                if (atEnd && !deckState.auto) {
+                  sendDeckCommand('replayVideo');
+                } else {
+                  sendDeckCommand('auto', { value: !deckState.auto });
+                }
+                focusStage();
+              }}
+              title={deckState.auto ? 'Pause video playback (Space / Click)' : 'Resume video playback'}
+            >
+              {deckState.auto ? '⏸ Pause' : '▶ Play'}
+            </button>
+
+            <div
+              className="story-pro-video-scrubber"
+              onClick={handleVideoScrub}
+              role="slider"
+              aria-label="Story video timeline"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPercent}
+              tabIndex={0}
+              title="Click anywhere along the river timeline to scrub"
+            >
+              <div className="story-pro-video-track">
+                <div className="story-pro-video-fill" style={{ width: `${progressPercent}%` }} />
+              </div>
+              <span className="story-pro-video-meta">
+                Ch. {currentChapter.num}/13 · {progressPercent}%
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`story-pro-video-mini story-pro-hide-mobile ${notesOpen ? 'is-active' : ''}`}
+              onClick={() => {
+                setNotesOpen((v) => !v);
+                focusStage();
+              }}
+              title="Toggle cinema captions (N)"
+            >
+              CC
+            </button>
+
+            <button
+              type="button"
+              className="story-pro-video-mini"
+              onClick={() => {
+                sendDeckCommand('replayVideo');
+                focusStage();
+              }}
+              title="Replay full 13-chapter video from start"
+            >
+              ↺
+            </button>
+          </div>
+        )}
+
+        {/* MODE 3 TRANSPORT: EXPLORE THROUGH CURSOR */}
+        {interactionMode === 'cursor' && (
+          <div className="story-pro-cursor-hud">
+            <span className="story-pro-cursor-radar" aria-hidden="true">
+              <i
+                style={{
+                  transform: `translate(${cursorCoords.x * 6}px, ${-cursorCoords.y * 6}px)`,
+                }}
+              />
+            </span>
+            <span className="story-pro-cursor-hint">
+              <span className="story-pro-hide-mobile">Move cursor to orbit 3D · Scroll to flow</span>
+              <span className="story-pro-only-mobile">Touch &amp; swipe 3D depth</span>
+            </span>
+            <div className="story-pro-cursor-steppers">
+              <button
+                type="button"
+                onClick={() => {
+                  sendDeckCommand('back');
+                  focusStage();
+                }}
+                aria-label="Flow back"
+                title="Previous beat"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sendDeckCommand('advance');
+                  focusStage();
+                }}
+                aria-label="Flow forward"
+                title="Next beat"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 13-Chapter Segmented Progress Rail */}
-      <nav className="story-pro-rail" aria-label="Jump to story chapter">
+      {/* 13-Chapter Segmented River Rail */}
+      <nav className="story-pro-rail" aria-label="Jump to River View chapter">
         {STORY_CHAPTERS.map((ch, idx) => (
           <button
             key={ch.id}
@@ -680,7 +921,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             title={`${ch.num} · ${ch.title}`}
             aria-label={`Jump to chapter ${ch.num}: ${ch.title}`}
             onClick={() => {
-              sendDeckCommand('jump', { target: ch.id, beat: 0 });
+              sendDeckCommand('jump', {
+                target: ch.id,
+                beat: 0,
+                keepAuto: interactionMode === 'video',
+              });
               focusStage();
             }}
           />
@@ -689,11 +934,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
       {/* OVERLAY 1: All 13 Chapters Storyboard Grid */}
       {chaptersOpen && (
-        <div className="story-pro-backdrop" role="dialog" aria-modal="true" aria-label="Story Pro Chapters">
+        <div className="story-pro-backdrop" role="dialog" aria-modal="true" aria-label="River View Chapters">
           <div className="story-pro-panel-header">
             <div className="story-pro-panel-title">
-              <span>The Last Boring Portfolio · 13 Interactive WebGL2 Worlds</span>
-              <h2>Choose a Story Chapter</h2>
+              <span>River View · 13 Interactive WebGL2 Worlds</span>
+              <h2>Choose a Chapter</h2>
             </div>
             <button
               type="button"
@@ -703,7 +948,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                 focusStage();
               }}
             >
-              ✕ Return to 3D Stage
+              ✕ Return to River View
             </button>
           </div>
           <div className="story-pro-panel-body">
@@ -715,7 +960,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   className={`story-pro-chapter-card ${idx === deckState.index ? 'is-current' : ''}`}
                   onClick={() => {
                     setChaptersOpen(false);
-                    sendDeckCommand('jump', { target: ch.id, beat: 0 });
+                    sendDeckCommand('jump', {
+                      target: ch.id,
+                      beat: 0,
+                      keepAuto: interactionMode === 'video',
+                    });
                     focusStage();
                   }}
                 >
@@ -744,7 +993,9 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
         <div className="story-pro-backdrop" role="dialog" aria-modal="true" aria-label="Portfolio Evidence Dossier">
           <div className="story-pro-panel-header">
             <div className="story-pro-panel-title">
-              <span>Synced with Ch. {currentChapter.num} · {currentChapter.title}</span>
+              <span>
+                River View · Synced with Ch. {currentChapter.num} ({currentChapter.title})
+              </span>
               <h2>Kartikay Srivastava — Engineering Evidence Dossier</h2>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -766,7 +1017,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   focusStage();
                 }}
               >
-                ✕ Back to 3D Story
+                ✕ Back to River View
               </button>
             </div>
           </div>
@@ -821,7 +1072,15 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   </div>
 
                   <article className="story-pro-project-detail">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 12,
+                        alignItems: 'center',
+                      }}
+                    >
                       <div>
                         <span
                           style={{
@@ -843,11 +1102,15 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                           onClick={() => {
                             const ch = STORY_CHAPTERS.find((c) => c.projectId === selectedProject.id)!;
                             setDossierOpen(false);
-                            sendDeckCommand('jump', { target: ch.id, beat: 0 });
+                            sendDeckCommand('jump', {
+                              target: ch.id,
+                              beat: 0,
+                              keepAuto: interactionMode === 'video',
+                            });
                             focusStage();
                           }}
                         >
-                          ▶ Watch 3D Chapter ({STORY_CHAPTERS.find((c) => c.projectId === selectedProject.id)!.num})
+                          ▶ Open 3D Chapter ({STORY_CHAPTERS.find((c) => c.projectId === selectedProject.id)!.num})
                         </button>
                       )}
                     </div>
@@ -888,15 +1151,19 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                           <small>{ed.period}</small>
                           <h3>{ed.school}</h3>
                           <div className="story-pro-sub">{ed.place}</div>
-                          <p style={{ margin: '0 0 6px', fontSize: 14, color: '#eef1f7', fontWeight: 600 }}>{ed.degree}</p>
-                          <p style={{ margin: 0, fontSize: 13, color: '#b9ff4a', fontWeight: 700 }}>{ed.score}</p>
+                          <p style={{ margin: '0 0 6px', fontSize: 14, color: '#eef1f7', fontWeight: 600 }}>
+                            {ed.degree}
+                          </p>
+                          <p style={{ margin: 0, fontSize: 13, color: '#38bdf8', fontWeight: 700 }}>{ed.score}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <h3 style={{ margin: '0 0 14px', fontSize: 18, color: '#fff' }}>Narrative Arc (3 Seasons · 7 Episodes)</h3>
+                    <h3 style={{ margin: '0 0 14px', fontSize: 18, color: '#fff' }}>
+                      Narrative Arc (3 Seasons · 7 Episodes)
+                    </h3>
                     <div className="story-pro-cards-grid">
                       {seasons.map((s) => (
                         <div key={s.number} className="story-pro-info-card">
@@ -925,12 +1192,12 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               {/* TAB 3: 33 TECHNICAL SKILLS + EVIDENCE MAP */}
               {dossierTab === 'skills' && (
                 <div style={{ display: 'grid', gap: 22 }}>
-                  <div className="story-pro-info-card" style={{ borderColor: 'rgba(185, 255, 74, 0.35)' }}>
+                  <div className="story-pro-info-card" style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
                     <small>Live Skill Proof Inspector · Click any skill below</small>
                     <h3>{selectedSkill}</h3>
                     <div className="story-pro-sub" style={{ marginBottom: 0, color: '#dfe5f2', fontSize: 14 }}>
                       Demonstrated in:{' '}
-                      <strong style={{ color: '#b9ff4a' }}>
+                      <strong style={{ color: '#38bdf8' }}>
                         {(skillEvidence[selectedSkill] ?? ['Portfolio engineering work']).join(' · ')}
                       </strong>
                     </div>
@@ -949,7 +1216,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                               className={`story-pro-skill-pill ${selectedSkill === sk.name ? 'is-active' : ''}`}
                               onClick={() => setSelectedSkill(sk.name)}
                             >
-                              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#b9ff4a' }}>
+                              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#38bdf8' }}>
                                 {sk.mono}
                               </span>
                               <span>{sk.name}</span>
@@ -980,7 +1247,16 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   </div>
 
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 14,
+                        flexWrap: 'wrap',
+                        gap: 10,
+                      }}
+                    >
                       <h3 style={{ margin: 0, fontSize: 18, color: '#fff' }}>
                         Verified Certifications ({certifications.length})
                       </h3>
@@ -1011,7 +1287,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                                   marginTop: 8,
                                   fontSize: 12.5,
                                   fontWeight: 700,
-                                  color: '#b9ff4a',
+                                  color: '#38bdf8',
                                   textDecoration: 'none',
                                 }}
                               >
@@ -1035,12 +1311,13 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                   >
                     <div
                       style={{
-                        width: 96,
-                        height: 96,
-                        borderRadius: 20,
+                        width: 104,
+                        height: 104,
+                        borderRadius: 24,
                         overflow: 'hidden',
-                        background: 'radial-gradient(circle at 50% 30%, #355a12, #090c08)',
-                        border: '1px solid rgba(185, 255, 74, 0.45)',
+                        background: 'radial-gradient(circle at 50% 30%, #1c5678, #07131e)',
+                        border: '1.5px solid rgba(56, 189, 248, 0.55)',
+                        boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45)',
                       }}
                     >
                       <img
@@ -1050,7 +1327,9 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                       />
                     </div>
                     <div>
-                      <small>{profile.role} · {profile.location}</small>
+                      <small>
+                        {profile.role} · {profile.location}
+                      </small>
                       <h3 style={{ fontSize: 24, marginBottom: 8 }}>{profile.fullName}</h3>
                       <p style={{ margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.6, color: '#d8deea', maxWidth: 760 }}>
                         {profile.intro}

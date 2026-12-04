@@ -20,7 +20,7 @@ function replaceExact(target, replacement, label) {
 // 1. Document title & subtle postMessage bridge styles
 replaceExact(
   '<title>The Last Boring Slide (Copy)</title>',
-  '<title>Kartikay Srivastava — Story Pro Mode · The Last Boring Portfolio</title>',
+  '<title>Kartikay Srivastava — River View · 3D Interactive Portfolio</title>',
   'document title'
 );
 
@@ -97,7 +97,7 @@ replaceExact(
 );
 replaceExact(
   'id:"office",title:"The Future of AI"',
-  'id:"office",title:"01 · The Last Boring Portfolio"',
+  'id:"office",title:"01 · River View — Kartikay Srivastava"',
   'office scene title'
 );
 replaceExact(
@@ -106,9 +106,9 @@ replaceExact(
   'office speaker notes'
 );
 replaceExact(
-  'c=i.text("The Future of AI",{x:960,y:450,size:96,font:"arial",color:"#000000",align:"center",valign:"middle"}),u=i.text("An Overview",{x:960,y:590,size:44,font:"arial",color:"#7f7f7f",align:"center",valign:"middle"})',
-  'c=i.text("Kartikay Srivastava",{x:960,y:450,size:92,font:"arial",color:"#000000",align:"center",valign:"middle"}),u=i.text("Software Engineer  ·  Full-Stack Systems & Applied AI",{x:960,y:590,size:42,font:"arial",color:"#7f7f7f",align:"center",valign:"middle"})',
-  'office cover slide text'
+  'c=i.text("The Future of AI",{x:960,y:450,size:96,font:"arial",color:"#000000",align:"center",valign:"middle"}),u=i.text("An Overview",{x:960,y:590,size:44,font:"arial",color:"#7f7f7f",align:"center",valign:"middle"});a.add(c,u);',
+  'c=i.text("Kartikay Srivastava",{x:960,y:532,size:90,font:"arial",color:"#000000",align:"center",valign:"middle"}),u=i.text("Software Engineer  ·  Full-Stack Systems & Applied AI",{x:960,y:636,size:40,font:"arial",color:"#68707d",align:"center",valign:"middle"});let _pr=q3(440,440);_pr.g.fillStyle="#ffffff";_pr.g.fillRect(0,0,440,440);_pr.g.beginPath();_pr.g.arc(220,220,196,0,Math.PI*2);_pr.g.fillStyle="#0d2233";_pr.g.fill();_pr.t.needsUpdate=!0;let _pMesh=new Qn({x:842,y:208,w:236,h:236,tex:_pr.t,order:2});{let _im=new Image();_im.crossOrigin="anonymous";_im.onload=()=>{let g2=_pr.g;g2.fillStyle="#ffffff";g2.fillRect(0,0,440,440);g2.save();g2.beginPath();g2.arc(220,220,196,0,Math.PI*2);g2.clip();let grd=g2.createRadialGradient(220,145,24,220,220,204);grd.addColorStop(0,"#1c5678");grd.addColorStop(1,"#081521");g2.fillStyle=grd;g2.fillRect(0,0,440,440);let sw=Math.min(_im.width,_im.height),sx=(_im.width-sw)*.5,sy=Math.max(0,_im.height*.02);g2.drawImage(_im,sx,sy,sw,sw,24,24,392,392);g2.restore();g2.beginPath();g2.arc(220,220,196,0,Math.PI*2);g2.strokeStyle="#3f6fb5";g2.lineWidth=5;g2.stroke();g2.beginPath();g2.arc(220,220,207,0,Math.PI*2);g2.strokeStyle="rgba(56,189,248,0.45)";g2.lineWidth=2.5;g2.stroke();_pr.t.needsUpdate=!0};_im.src="/assets/portrait-420.webp"}a.add(_pMesh,c,u);',
+  'office cover slide portrait and text'
 );
 replaceExact(
   'function lt(Z){return Z<1.9?"Agenda":Z<2.5?"Agenda".slice(0,Math.max(0,6-Math.floor((Z-1.9)*12))):Z<4.6?L("This slide is bad.",2.5,Z)||" ":Z<7.4?"This slide is bad.":Z<8?"This slide is bad.".slice(0,Math.max(0,18-Math.floor((Z-7.4)*34)))||" ":L("I can fix it.",8,Z,20)||" "}',
@@ -451,20 +451,60 @@ replaceExact(
   'questions backspace speed for 22-char email'
 );
 
-// 15. Upgrade preloader text, forward UI shortcuts when embedded in StoryProMode, & add parent postMessage bridge
+// 15. Upgrade preloader text, interaction modes (PPT / Video / Cursor), shortcuts & postMessage bridge
 replaceExact(
   'u.innerHTML="<p>Opening presentation</p><div><i></i></div>"',
-  'u.innerHTML="<p>Compiling Kartikay\\u2019s 3D Story Engine</p><div><i></i></div>"',
+  'u.innerHTML="<p>Opening River View · 3D Engine</p><div><i></i></div>"',
   'preloader label'
 );
 replaceExact(
+  'f.tx=dt,f.ty=Kt,f.px=Ot,f.py=Ut',
+  'let _cm=window.__riverMode==="cursor"?1.85:1;f.tx=Math.max(-1.85,Math.min(1.85,dt*_cm)),f.ty=Math.max(-1.85,Math.min(1.85,Kt*_cm)),f.px=Ot,f.py=Ut',
+  'cursor spatial parallax boost'
+);
+replaceExact(
+  'if(Math.abs(I)<12&&Math.abs(et)<12&&performance.now()-pt<600){if(gt.button===2)return;st.advance()}}),i.addEventListener("contextmenu",gt=>{gt.preventDefault(),st.back()})',
+  'if(Math.abs(I)<12&&Math.abs(et)<12&&performance.now()-pt<600){if(gt.button===2||window.__riverMode==="cursor")return;if(window.__riverMode==="video"){st.setAuto(!st.auto);return}st.advance()}}),i.addEventListener("contextmenu",gt=>{gt.preventDefault(),window.__riverMode==="cursor"||st.back()})',
+  'mode-aware click and contextmenu handling'
+);
+replaceExact(
   'S==="f"||S==="F"?document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Playing by itself":"Manual")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound off":"Sound on")):S==="n"||S==="N"?d():S==="p"||S==="P"?v():S==="o"||S==="O"?p():S==="?"||S==="h"||S==="H"?x():S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(s&&p(),a&&x())',
-  'S==="f"||S==="F"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"f"},"*"):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Autoplay on":"Manual control")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound muted":"Sound active")):S==="n"||S==="N"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"n"},"*"):d()):S==="p"||S==="P"?v():S==="o"||S==="O"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"o"},"*"):p()):S==="e"||S==="E"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"e"},"*")):S==="r"||S==="R"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"r"},"*")):S==="?"||S==="h"||S==="H"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"?"},"*"):x()):S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"Escape"},"*"),s&&p(),a&&x())',
+  'S==="f"||S==="F"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"f"},"*"):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Video playback on":"Manual control")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound muted":"Sound active")):S==="n"||S==="N"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"n"},"*"):d()):S==="p"||S==="P"?v():S==="o"||S==="O"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"o"},"*"):p()):S==="e"||S==="E"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"e"},"*")):S==="r"||S==="R"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"r"},"*")):S==="?"||S==="h"||S==="H"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"?"},"*"):x()):S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"Escape"},"*"),s&&p(),a&&x())',
   'embedded shortcut bridge'
 );
 
 const bridgeScript = `<script>
 (function(){
+  window.__riverMode = 'ppt';
+
+  function computeProgress(d) {
+    try {
+      var list = d.R || [];
+      var n = list.length || 13;
+      if (d.trans) {
+        var tr = d.trans;
+        var p = tr.reverse ? 1 - tr.p : tr.p;
+        var aPos = (tr.reverse ? tr.to : tr.from) + (tr.reverse ? 0 : 0.88);
+        var bPos = (tr.reverse ? tr.from + 0.88 : tr.to);
+        return Math.max(0, Math.min(1, (aPos + (bPos - aPos) * p) / n));
+      }
+      var idx = d.cur >= 0 ? d.cur : 0;
+      var w = list[idx];
+      if (!w || !w.s || !w.def) return idx / n;
+      var bIdx = w.s.beat || 0;
+      var bCount = Math.max(1, w.s.n || 1);
+      var bDef = w.def.beats[bIdx] || { dur: 4, hold: 3 };
+      var tot = (bDef.delay || 0) + (bDef.dur || 1) + (bDef.hold !== undefined ? bDef.hold : 3);
+      var sub = d.auto && tot > 0
+        ? Math.min(1, (w.s._since[bIdx] || 0) / tot)
+        : Math.min(1, w.s.p[bIdx] || 0);
+      var span = idx === n - 1 ? 1 : 0.88;
+      return Math.max(0, Math.min(1, (idx + ((bIdx + sub) / bCount) * span) / n));
+    } catch (e) {
+      return 0;
+    }
+  }
+
   function emitState() {
     var d = window.__deck;
     if (!d || typeof d.info !== 'function') return;
@@ -481,10 +521,13 @@ const bridgeScript = `<script>
         title: info.title,
         notes: info.notes,
         auto: !!d.auto,
-        muted: !!d.muted
+        muted: !!d.muted,
+        mode: window.__riverMode || 'ppt',
+        progress: computeProgress(d)
       }, '*');
     } catch (e) {}
   }
+
   var poll = setInterval(function(){
     var d = window.__deck;
     if (d && d.on && window.ready) {
@@ -496,23 +539,87 @@ const bridgeScript = `<script>
       window.parent.postMessage({ type: 'story-pro:ready' }, '*');
     }
   }, 80);
+
+  setInterval(function(){
+    var d = window.__deck;
+    if (d && window.ready && (d.auto || d.trans || window.__riverMode === 'video')) {
+      emitState();
+    }
+  }, 110);
+
   var lastMove = 0;
-  window.addEventListener('pointermove', function() {
+  window.addEventListener('pointermove', function(ev) {
     var now = Date.now();
-    if (now - lastMove > 180 && window.parent !== window) {
+    if (now - lastMove > 90 && window.parent !== window) {
       lastMove = now;
-      window.parent.postMessage({ type: 'story-pro:activity' }, '*');
+      var nx = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      var ny = 1 - (ev.clientY / Math.max(1, window.innerHeight)) * 2;
+      window.parent.postMessage({
+        type: 'story-pro:activity',
+        mx: Math.round(nx * 100) / 100,
+        my: Math.round(ny * 100) / 100
+      }, '*');
     }
   }, { passive: true });
+
+  var wheelAcc = 0;
+  var lastWheelStep = 0;
+  window.addEventListener('wheel', function(ev) {
+    if (window.__riverMode !== 'cursor') return;
+    var d = window.__deck;
+    if (!d || !window.ready) return;
+    ev.preventDefault();
+    var delta = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
+    var now = Date.now();
+    if (now - lastWheelStep < 380) return;
+    wheelAcc += delta;
+    if (Math.abs(wheelAcc) > 42) {
+      lastWheelStep = now;
+      var dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      if (dir > 0) d.advance();
+      else d.back();
+      setTimeout(emitState, 16);
+    }
+  }, { passive: false });
+
   window.addEventListener('message', function(ev) {
     var msg = ev && ev.data;
     var d = window.__deck;
     if (!msg || msg.type !== 'story-pro:cmd' || !d) return;
+    if (d.ctx && d.ctx.audio && d.ctx.audio.unlock) {
+      try { d.ctx.audio.unlock(); } catch (e) {}
+    }
     if (msg.cmd === 'advance') d.advance();
     else if (msg.cmd === 'back') d.back();
-    else if (msg.cmd === 'jump') d.jump(msg.target, msg.beat || 0);
+    else if (msg.cmd === 'jump') {
+      d.jump(msg.target, msg.beat || 0);
+      if (msg.keepAuto && !d.auto) d.setAuto(true);
+    }
     else if (msg.cmd === 'auto') d.setAuto(msg.value !== undefined ? msg.value : !d.auto);
     else if (msg.cmd === 'mute') d.mute(msg.value !== undefined ? msg.value : !d.muted);
+    else if (msg.cmd === 'setMode') {
+      var m = msg.mode || 'ppt';
+      window.__riverMode = m;
+      if (m === 'video') {
+        var info = d.info();
+        var sc = d.scenes && d.scenes[info.index];
+        var bLen = sc && sc.beats ? sc.beats.length : 1;
+        if (info.index >= (d.scenes.length - 1) && info.beat >= bLen - 1) {
+          d.jump(0, 0);
+          setTimeout(function() { d.setAuto(true); emitState(); }, 60);
+        } else {
+          d.setAuto(msg.play !== undefined ? !!msg.play : true);
+        }
+      } else {
+        if (d.auto) d.setAuto(false);
+      }
+    }
+    else if (msg.cmd === 'replayVideo') {
+      window.__riverMode = 'video';
+      d.jump(0, 0);
+      setTimeout(function() { d.setAuto(true); emitState(); }, 60);
+    }
     else if (msg.cmd === 'focus') {
       var st = document.getElementById('stage');
       if (st) st.focus();

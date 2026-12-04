@@ -26,16 +26,12 @@ export function ProfileAvatar({ id, size = 'lg' }: { id: ProfileId; size?: 'sm' 
 
 export default function ProfileSelector({
   onPick,
-  onFlow,
   onSwarm,
-  onModified,
-  onStoryPro,
+  onRiver,
 }: {
   onPick: (id: ProfileId) => void;
-  onFlow: () => void;
   onSwarm: () => void;
-  onModified: () => void;
-  onStoryPro: () => void;
+  onRiver: () => void;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,75 +61,94 @@ export default function ProfileSelector({
         Choose your view
       </motion.h2>
       <motion.ul
-        className="relative grid grid-cols-2 gap-6 sm:flex sm:flex-wrap sm:justify-center sm:gap-8"
+        className="relative flex flex-wrap items-start justify-center gap-7 sm:gap-10"
         initial="hidden"
         animate="show"
-        transition={{ staggerChildren: 0.08, delayChildren: 0.2 }}
+        transition={{ staggerChildren: 0.09, delayChildren: 0.2 }}
       >
-        {viewerProfiles.map((p) => (
-          <motion.li key={p.id} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
-            <button
-              type="button"
-              onClick={p.id === 'recruiter' ? onFlow : p.id === 'engineer' ? onSwarm : p.id === 'projects' ? onModified : () => onPick(p.id)}
-              data-cursor="play"
-              className="group flex flex-col items-center gap-3 text-center"
-            >
-              <span className="relative rounded-xl ring-2 ring-transparent transition duration-300 group-hover:scale-105 group-hover:ring-bone group-focus-visible:ring-bone">
-                <ProfileAvatar id={p.id} />
-                {p.id === 'portfolio' && (
-                  <span className="absolute -right-2 -top-2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-ink">START</span>
-                )}
-              </span>
-              <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
-                {p.id === 'recruiter' ? 'Flow Mode' : p.id === 'engineer' ? 'Swarm Mode' : p.id === 'projects' ? 'Modified Mode' : p.name}
-              </span>
-              <span className="max-w-[9rem] text-[11px] leading-snug text-smoke">
-                {p.id === 'recruiter'
-                  ? 'A fluid, visual tour of the work'
-                  : p.id === 'engineer'
-                    ? 'A cyberpunk swarm rebuild of the portfolio'
-                    : p.id === 'projects'
-                      ? 'A warm, playful look at the work'
-                      : p.blurb}
-              </span>
-            </button>
-          </motion.li>
-        ))}
-        <motion.li
-          key="story-pro"
-          className="col-span-2 flex justify-center sm:col-span-1"
-          variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
-        >
+        {/* 1. Full Portfolio */}
+        <motion.li variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
           <button
             type="button"
-            onClick={onStoryPro}
+            onClick={() => onPick('portfolio')}
+            data-cursor="play"
+            className="group flex flex-col items-center gap-3 text-center"
+          >
+            <span className="relative rounded-xl ring-2 ring-transparent transition duration-300 group-hover:scale-105 group-hover:ring-bone group-focus-visible:ring-bone">
+              <ProfileAvatar id="portfolio" />
+              <span className="absolute -right-2 -top-2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-ink">
+                START
+              </span>
+            </span>
+            <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
+              Full Portfolio
+            </span>
+            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
+              The complete story, in order
+            </span>
+          </button>
+        </motion.li>
+
+        {/* 2. Swarm Mode */}
+        <motion.li variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
+          <button
+            type="button"
+            onClick={onSwarm}
+            data-cursor="play"
+            className="group flex flex-col items-center gap-3 text-center"
+          >
+            <span className="relative rounded-xl ring-2 ring-transparent transition duration-300 group-hover:scale-105 group-hover:ring-bone group-focus-visible:ring-bone">
+              <ProfileAvatar id="engineer" />
+            </span>
+            <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
+              Swarm Mode
+            </span>
+            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
+              A cyberpunk swarm rebuild of the portfolio
+            </span>
+          </button>
+        </motion.li>
+
+        {/* 3. River View */}
+        <motion.li variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>
+          <button
+            type="button"
+            onClick={onRiver}
             data-cursor="play"
             className="group flex flex-col items-center gap-3 text-center"
           >
             <span className="relative rounded-xl ring-2 ring-transparent transition duration-300 group-hover:scale-105 group-hover:ring-bone group-focus-visible:ring-bone">
               <span
-                className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl font-display text-bone sm:h-32 sm:w-32 md:h-36 md:w-36"
+                className="relative block h-24 w-24 overflow-hidden rounded-xl sm:h-32 sm:w-32 md:h-36 md:w-36"
                 style={{
-                  background: 'radial-gradient(circle at 30% 25%, #2b5cff 0%, #543382 52%, #0b0b10 100%)',
+                  background: 'radial-gradient(circle at 50% 26%, #3c8dff 0%, #0e4a68 52%, #060911 100%)',
                 }}
               >
-                <span className="text-4xl sm:text-5xl">◈</span>
+                <img
+                  src={profile.portrait.src}
+                  alt={profile.portrait.alt}
+                  className="absolute inset-x-0 bottom-0 mx-auto h-[115%] w-auto max-w-none object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#071626]/90 via-[#0e4a68]/30 to-transparent"
+                />
               </span>
-              <span className="absolute -right-2 -top-2 rounded-full bg-bone px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-ink">
-                PRO
+              <span className="absolute -right-2 -top-2 rounded-full bg-[#53e1d1] px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-ink">
+                3D
               </span>
             </span>
             <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
-              Story Pro Mode
+              River View
             </span>
-            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
-              13-world 3D cinema presentation of the work
+            <span className="max-w-[10.5rem] text-[11px] leading-snug text-smoke">
+              Interactive PPT, cinema video &amp; 3D cursor flow
             </span>
           </button>
         </motion.li>
       </motion.ul>
       <p className="relative mt-12 max-w-md text-center text-xs leading-relaxed text-smoke">
-        Each view explores the same work; it only changes what appears first.
+        Each mode explores the same verified engineering work through a distinct lens.
       </p>
     </motion.div>
   );

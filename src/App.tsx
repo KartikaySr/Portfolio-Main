@@ -20,8 +20,6 @@ import FinalCTA from './components/FinalCTA';
 import AssistantHub from './components/AssistantHub';
 import CommandPalette from './components/CommandPalette';
 import { EASE } from './components/fx';
-import FlowMode from './components/FlowMode';
-import ModifiedMode from './components/ModifiedMode';
 import StoryProMode from './components/StoryProMode';
 
 // Overlays are only needed on demand — split them out of the first load.
@@ -50,12 +48,6 @@ function readStoredProfile(): ProfileId | null {
 
 export default function App() {
   const mode = new URLSearchParams(window.location.search).get('mode');
-  if (mode === 'flow') {
-    return <FlowMode onBack={() => {
-      window.history.replaceState({}, '', window.location.pathname);
-      window.location.reload();
-    }} />;
-  }
   if (mode === 'swarm') {
     return (
       <SmoothScrollProvider>
@@ -63,14 +55,13 @@ export default function App() {
       </SmoothScrollProvider>
     );
   }
-  if (mode === 'modified') {
-    return <ModifiedMode onBack={() => {
-      window.history.replaceState({}, '', window.location.pathname);
-      window.location.reload();
-    }} />;
-  }
-  if (mode === 'story-pro' || mode === 'story') {
+  if (mode === 'river' || mode === 'story-pro' || mode === 'story') {
     return <StoryProMode onBack={() => {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
       window.history.replaceState({}, '', window.location.pathname);
       window.location.reload();
     }} />;
@@ -162,17 +153,11 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
           <ProfileSelector
             key="profiles"
             onPick={pickProfile}
-            onFlow={() => {
-              window.location.assign(`${window.location.pathname}?mode=flow`);
-            }}
             onSwarm={() => {
               window.location.assign(`${window.location.pathname}?mode=swarm`);
             }}
-            onModified={() => {
-              window.location.assign(`${window.location.pathname}?mode=modified`);
-            }}
-            onStoryPro={() => {
-              window.location.assign(`${window.location.pathname}?mode=story-pro`);
+            onRiver={() => {
+              window.location.assign(`${window.location.pathname}?mode=river`);
             }}
           />
         )}
@@ -180,7 +165,25 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
 
       {stage === 'home' && (
         <motion.div initial={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EASE }}>
-          <Navbar order={order} profileId={profileId} onSwitch={pickProfile} />
+          <Navbar
+            order={order}
+            profileId={profileId}
+            onSwitch={pickProfile}
+            onOpenModes={() => {
+              if (swarmMode) {
+                window.__swarmRebuild?.stop(true);
+                window.history.replaceState({}, '', window.location.pathname);
+                try {
+                  sessionStorage.removeItem(STORAGE_KEY);
+                } catch {
+                  /* ignore */
+                }
+                window.location.reload();
+                return;
+              }
+              setStage('profiles');
+            }}
+          />
           <main>
             <Hero key={`hero-${profileId}`} onPlay={() => setPlaying(true)} onResume={() => setResumeOpen(true)} profileId={profileId} />
             <ContinueWatching order={order} />
