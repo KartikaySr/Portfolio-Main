@@ -22,7 +22,7 @@ export default function About() {
           transition={{ duration: 1.2, ease: EASE }}
         >
         <Tilt max={5} className="rounded-2xl">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <div className="dark-canvas relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-white/10">
             <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_30%,#355a12,#111b0a_60%,#07070a)]" />
             <div className="absolute inset-0 opacity-50 [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.03)_0px,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_28px)]" />
             <img
@@ -58,7 +58,7 @@ export default function About() {
           <p className="mt-4 text-sm text-mist">— {profile.fullName}</p>
 
           <motion.dl
-            className="mt-10 grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2"
+            className="light-divider-grid mt-10 grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}

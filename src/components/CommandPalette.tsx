@@ -135,7 +135,7 @@ export default function CommandPalette({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label="Open quick navigation command palette"
-        className="fixed bottom-5 left-5 z-[125] flex min-h-12 items-center gap-3 rounded-full border border-white/15 bg-[#111114]/90 px-4 text-xs font-semibold text-mist shadow-xl backdrop-blur-xl transition hover:border-accent/50 hover:text-bone sm:bottom-7 sm:left-7"
+        className="dark-canvas fixed bottom-5 left-5 z-[125] flex min-h-12 items-center gap-3 rounded-full border border-white/15 bg-[#111114]/90 px-4 text-xs font-semibold text-mist shadow-xl backdrop-blur-xl transition hover:border-accent/50 hover:text-bone sm:bottom-7 sm:left-7"
       >
         <span>Quick jump</span>
         <kbd className="rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 font-mono text-[10px] text-bone">⌘ K</kbd>
@@ -156,7 +156,7 @@ export default function CommandPalette({
               role="dialog"
               aria-modal="true"
               aria-label="Quick navigation"
-              className="glass w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#111114]/95 shadow-[0_30px_100px_rgba(0,0,0,0.65)]"
+              className="dark-canvas glass w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#111114]/95 shadow-[0_30px_100px_rgba(0,0,0,0.65)]"
               initial={{ opacity: 0, y: -14, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.99 }}

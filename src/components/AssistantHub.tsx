@@ -242,7 +242,7 @@ export default function AssistantHub({
           className="fixed inset-0 z-[129] bg-black/60 backdrop-blur-[2px] transition-opacity"
         />
       )}
-      <div className={`fixed z-[130] ${open ? 'inset-x-0 bottom-0 sm:inset-auto sm:bottom-7 sm:right-7' : 'bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-7 sm:right-7'}`}>
+      <div className={`dark-canvas fixed z-[130] ${open ? 'inset-x-0 bottom-0 sm:inset-auto sm:bottom-7 sm:right-7' : 'bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-7 sm:right-7'}`}>
         {open && (
         <section
           ref={panel}

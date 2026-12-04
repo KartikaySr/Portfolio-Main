@@ -14,7 +14,7 @@ export default function EpisodeCard({ episode, index }: { episode: Episode; inde
     >
       <Tilt max={7} className="group h-full rounded-xl">
         <div className="flex h-full flex-col overflow-hidden rounded-xl bg-ink-2 ring-1 ring-white/10 transition duration-500 group-hover:ring-accent-2/60">
-          <div className="relative aspect-video overflow-hidden">
+          <div className="dark-canvas relative aspect-video overflow-hidden">
             <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-cine)] group-hover:scale-110">
               <PosterBackdrop palette={episode.palette}>
                 <span className="absolute -bottom-6 right-2 font-display text-[7.5rem] leading-none text-white/[0.09]">{ep}</span>
@@ -36,7 +36,7 @@ export default function EpisodeCard({ episode, index }: { episode: Episode; inde
             <p className="text-sm leading-relaxed text-bone/80">{episode.description}</p>
             <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
               {episode.tags.map((t) => (
-                <span key={t} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-mist">
+                <span key={t} className="light-subtle-pill rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-mist">
                   {t}
                 </span>
               ))}

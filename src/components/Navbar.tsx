@@ -6,14 +6,90 @@ import { SeriesMark } from './Poster';
 import { ProfileAvatar } from './ProfileSelector';
 import { EASE } from './fx';
 
+type PortfolioThemeId = 'default' | 'light' | 'pikachu' | 'electric';
+
+const PORTFOLIO_THEMES: {
+  id: PortfolioThemeId;
+  name: string;
+  subtitle: string;
+  swatchBg: string;
+  swatchAccent: string;
+  swatchDot?: string;
+}[] = [
+  {
+    id: 'default',
+    name: 'Midnight Lime',
+    subtitle: 'Signature dark theme',
+    swatchBg: '#07070a',
+    swatchAccent: '#b9ff4a',
+  },
+  {
+    id: 'light',
+    name: 'Light Mode',
+    subtitle: 'Editorial daylight paper',
+    swatchBg: '#f6f5ef',
+    swatchAccent: '#16a34a',
+  },
+  {
+    id: 'pikachu',
+    name: 'Pikachu Gold',
+    subtitle: 'Thunderbolt yellow & spark',
+    swatchBg: '#0c0903',
+    swatchAccent: '#ffd60a',
+    swatchDot: '#ef4444',
+  },
+  {
+    id: 'electric',
+    name: 'Electric Amber',
+    subtitle: 'Warm cinema gold',
+    swatchBg: '#090804',
+    swatchAccent: '#f5bd45',
+  },
+];
+
+function readStoredTheme(): PortfolioThemeId {
+  try {
+    const v = window.localStorage.getItem('kartikay-color-theme');
+    if (v === 'light' || v === 'pikachu' || v === 'electric' || v === 'default') return v;
+    return 'default';
+  } catch {
+    return 'default';
+  }
+}
+
+function ThemeGlyph({ theme }: { theme: PortfolioThemeId }) {
+  if (theme === 'light') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+      </svg>
+    );
+  }
+  if (theme === 'pikachu' || theme === 'electric') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill={theme === 'pikachu' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="m13.2 2.8-8 10.1h6.1l-.7 8.3 8.2-10.6h-6.2l.6-7.8Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20.4 14.8A8.5 8.5 0 0 1 9.2 3.6a8.5 8.5 0 1 0 11.2 11.2Z" />
+    </svg>
+  );
+}
+
 export default function Navbar({
   order,
   profileId,
+  swarmMode = false,
   onSwitch,
   onOpenModes,
 }: {
   order: SectionId[];
   profileId: ProfileId;
+  swarmMode?: boolean;
   onSwitch: (id: ProfileId) => void;
   onOpenModes: () => void;
 }) {
@@ -21,26 +97,32 @@ export default function Navbar({
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [themeMenu, setThemeMenu] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [active, setActive] = useState<string>('top');
   const { scrollTo } = useSmoothScroll();
   const menuRef = useRef<HTMLDivElement>(null);
-  const [electricTheme, setElectricTheme] = useState(() => {
-    try {
-      return window.localStorage.getItem('kartikay-color-theme') === 'electric';
-    } catch {
-      return false;
-    }
-  });
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<PortfolioThemeId>(readStoredTheme);
 
+  // Apply Full Portfolio themes strictly when inside Full Portfolio Mode (never in Swarm Mode or outside Full Portfolio)
   useEffect(() => {
-    document.documentElement.classList.toggle('theme-electric', electricTheme);
-  }, [electricTheme]);
+    const root = document.documentElement;
+    root.classList.remove('theme-light', 'theme-pikachu', 'theme-electric');
+    if (!swarmMode) {
+      if (theme === 'light') root.classList.add('theme-light');
+      else if (theme === 'pikachu') root.classList.add('theme-pikachu');
+      else if (theme === 'electric') root.classList.add('theme-electric');
+    }
+    return () => {
+      root.classList.remove('theme-light', 'theme-pikachu', 'theme-electric');
+    };
+  }, [theme, swarmMode]);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
     setSolid(y > 40);
-    setHidden(y > 400 && y > prev && !menu && !mobileNav);
+    setHidden(y > 400 && y > prev && !menu && !themeMenu && !mobileNav);
   });
 
   useEffect(() => {
@@ -59,13 +141,15 @@ export default function Navbar({
   }, [order]);
 
   useEffect(() => {
-    if (!menu) return;
+    if (!menu && !themeMenu) return;
     const close = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
+      const target = e.target as Node;
+      if (menu && !menuRef.current?.contains(target)) setMenu(false);
+      if (themeMenu && !themeMenuRef.current?.contains(target)) setThemeMenu(false);
     };
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
-  }, [menu]);
+  }, [menu, themeMenu]);
 
   const go = (id: string) => {
     setMobileNav(false);
@@ -73,12 +157,13 @@ export default function Navbar({
   };
 
   const current = viewerProfiles.find((p) => p.id === profileId)!;
+  const activeThemeMeta = PORTFOLIO_THEMES.find((t) => t.id === theme) ?? PORTFOLIO_THEMES[0];
+  const isLight = !swarmMode && theme === 'light';
 
-  const toggleTheme = () => {
-    const next = !electricTheme;
-    setElectricTheme(next);
+  const selectTheme = (next: PortfolioThemeId) => {
+    setTheme(next);
     try {
-      window.localStorage.setItem('kartikay-color-theme', next ? 'electric' : 'default');
+      window.localStorage.setItem('kartikay-color-theme', next);
     } catch {
       // Theme still switches for this visit if storage is unavailable.
     }
@@ -91,8 +176,14 @@ export default function Navbar({
       transition={{ duration: 0.45, ease: EASE }}
     >
       <div
-        className={`gutter flex h-16 items-center gap-3 transition-[background,backdrop-filter] duration-500 md:h-[72px] ${
-          solid || mobileNav ? 'bg-ink/80 backdrop-blur-xl' : 'bg-gradient-to-b from-black/80 to-transparent'
+        className={`gutter flex h-16 items-center gap-3 transition-[background,backdrop-filter,border-color] duration-500 md:h-[72px] ${
+          solid || mobileNav
+            ? isLight
+              ? 'border-b border-black/[0.07] bg-ink/88 backdrop-blur-xl'
+              : 'bg-ink/80 backdrop-blur-xl'
+            : isLight
+              ? 'bg-gradient-to-b from-white/85 to-transparent'
+              : 'bg-gradient-to-b from-black/80 to-transparent'
         }`}
       >
         <button type="button" onClick={() => go('top')} className="shrink-0 text-[22px]" aria-label="Back to top">
@@ -106,18 +197,95 @@ export default function Navbar({
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-pressed={electricTheme}
-            aria-label={electricTheme ? 'Switch to the original green theme' : 'Switch to the electric gold theme'}
-            title={electricTheme ? 'Switch to original theme' : 'Switch to electric gold theme'}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-accent transition hover:border-accent-2 hover:text-accent-2"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="m13.2 2.8-8 10.1h6.1l-.7 8.3 8.2-10.6h-6.2l.6-7.8Z" />
-            </svg>
-          </button>
+          {!swarmMode && (
+            <div className="relative" ref={themeMenuRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenu(false);
+                  setThemeMenu((v) => !v);
+                }}
+                aria-haspopup="menu"
+                aria-expanded={themeMenu}
+                aria-label={`Theme: ${activeThemeMeta.name}. Choose theme`}
+                title={`Theme: ${activeThemeMeta.name}`}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-accent transition hover:border-accent-2 hover:text-accent-2"
+              >
+                <ThemeGlyph theme={theme} />
+              </button>
+
+              <AnimatePresence>
+                {themeMenu && (
+                  <motion.div
+                    role="menu"
+                    aria-label="Full Portfolio theme"
+                    initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className={`absolute right-0 top-12 w-60 origin-top-right rounded-xl border p-2 shadow-2xl backdrop-blur-xl ${
+                      isLight
+                        ? 'border-black/10 bg-white/96 shadow-[0_24px_60px_rgba(15,23,42,0.16)]'
+                        : 'border-white/10 bg-ink-2/95'
+                    }`}
+                  >
+                    <p className="px-3 pb-2 pt-1 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
+                    {PORTFOLIO_THEMES.map((t) => {
+                      const selected = t.id === theme;
+                      return (
+                        <button
+                          key={t.id}
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          type="button"
+                          onClick={() => {
+                            selectTheme(t.id);
+                            setThemeMenu(false);
+                          }}
+                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                            selected
+                              ? isLight
+                                ? 'bg-black/[0.06]'
+                                : 'bg-white/[0.07]'
+                              : isLight
+                                ? 'hover:bg-black/[0.04]'
+                                : 'hover:bg-white/5'
+                          }`}
+                        >
+                          <span
+                            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                            style={{
+                              background: t.swatchBg,
+                              borderColor: selected ? t.swatchAccent : 'rgba(128,128,128,0.28)',
+                            }}
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full"
+                              style={{ background: t.swatchAccent, boxShadow: `0 0 10px ${t.swatchAccent}88` }}
+                            />
+                            {t.swatchDot && (
+                              <span
+                                className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full"
+                                style={{ background: t.swatchDot }}
+                              />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2 text-sm font-medium text-bone">
+                              <span>{t.name}</span>
+                              {selected && <span className="text-xs text-accent">✓</span>}
+                            </span>
+                            <span className="block text-[11px] text-smoke">{t.subtitle}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={onOpenModes}
@@ -136,7 +304,10 @@ export default function Navbar({
           <div className="relative" ref={menuRef}>
             <button
               type="button"
-              onClick={() => setMenu((m) => !m)}
+              onClick={() => {
+                setThemeMenu(false);
+                setMenu((m) => !m);
+              }}
               aria-haspopup="menu"
               aria-expanded={menu}
               aria-label={`Viewing as ${current.name}. Switch profile`}
@@ -155,7 +326,11 @@ export default function Navbar({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: EASE }}
-                  className="absolute right-0 top-12 w-60 origin-top-right rounded-xl border border-white/10 bg-ink-2/95 p-2 shadow-2xl backdrop-blur-xl"
+                  className={`absolute right-0 top-12 w-60 origin-top-right rounded-xl border p-2 shadow-2xl backdrop-blur-xl ${
+                    isLight
+                      ? 'border-black/10 bg-white/96 shadow-[0_24px_60px_rgba(15,23,42,0.16)]'
+                      : 'border-white/10 bg-ink-2/95'
+                  }`}
                 >
                   <p className="px-3 pb-2 pt-1 text-[10px] font-semibold tracking-[0.24em] text-smoke">PORTFOLIO VIEWS</p>
                   {viewerProfiles.map((p) => (
@@ -167,7 +342,15 @@ export default function Navbar({
                         onSwitch(p.id);
                         setMenu(false);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-white/5 ${p.id === profileId ? 'bg-white/[0.06]' : ''}`}
+                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                        p.id === profileId
+                          ? isLight
+                            ? 'bg-black/[0.06]'
+                            : 'bg-white/[0.06]'
+                          : isLight
+                            ? 'hover:bg-black/[0.04]'
+                            : 'hover:bg-white/5'
+                      }`}
                     >
                       <ProfileAvatar id={p.id} size="sm" />
                       <span>
@@ -176,7 +359,7 @@ export default function Navbar({
                       </span>
                     </button>
                   ))}
-                  <div className="my-1.5 border-t border-white/10" />
+                  <div className={`my-1.5 border-t ${isLight ? 'border-black/10' : 'border-white/10'}`} />
                   <button
                     role="menuitem"
                     type="button"
@@ -184,7 +367,9 @@ export default function Navbar({
                       setMenu(false);
                       onOpenModes();
                     }}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-white/5"
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                      isLight ? 'hover:bg-black/[0.04]' : 'hover:bg-white/5'
+                    }`}
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-sm text-accent">
                       ⇄
@@ -215,7 +400,9 @@ export default function Navbar({
         {mobileNav && (
           <motion.nav
             aria-label="Sections"
-            className="gutter border-b border-white/5 bg-ink/95 pb-6 pt-2 backdrop-blur-xl lg:hidden"
+            className={`gutter border-b pb-6 pt-2 backdrop-blur-xl lg:hidden ${
+              isLight ? 'border-black/10 bg-ink/96' : 'border-white/5 bg-ink/95'
+            }`}
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -234,6 +421,32 @@ export default function Navbar({
                 {l.label}
               </motion.button>
             ))}
+
+            {!swarmMode && (
+              <div className={`mt-3 border-t pt-4 ${isLight ? 'border-black/10' : 'border-white/10'}`}>
+                <p className="mb-2.5 text-[10px] font-semibold tracking-[0.24em] text-smoke">THEME MODE</p>
+                <div className="flex flex-wrap gap-2">
+                  {PORTFOLIO_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => selectTheme(t.id)}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                        t.id === theme
+                          ? 'border-accent bg-accent/15 text-bone'
+                          : isLight
+                            ? 'border-black/15 text-mist'
+                            : 'border-white/15 text-mist'
+                      }`}
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.swatchAccent }} />
+                      <span>{t.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <motion.button
               type="button"
               onClick={() => {
@@ -243,7 +456,9 @@ export default function Navbar({
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.45 }}
-              className="mt-2 block w-full border-t border-white/10 pt-4 text-left font-display text-3xl tracking-wide text-accent"
+              className={`mt-3 block w-full border-t pt-4 text-left font-display text-3xl tracking-wide text-accent ${
+                isLight ? 'border-black/10' : 'border-white/10'
+              }`}
             >
               ⇄ Switch Mode
             </motion.button>
@@ -258,7 +473,7 @@ function NavLink({ label, active, onClick }: { label: string; active: boolean; o
   return (
     <button type="button" onClick={onClick} className={`relative shrink-0 whitespace-nowrap text-[13px] font-medium transition ${active ? 'text-bone' : 'text-mist hover:text-bone'}`}>
       {label}
-      {active && <motion.span layoutId="nav-underline" className="absolute -bottom-1.5 left-0 right-0 h-[2px] rounded bg-accent" />}
+      {active && <motion.span layoutId="nav-dot" className="absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
     </button>
   );
 }

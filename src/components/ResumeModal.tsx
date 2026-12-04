@@ -27,7 +27,7 @@ export default function ResumeModal({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="Resume"
     >
-      <div className="gutter flex h-16 shrink-0 items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
+      <div className="dark-canvas gutter flex h-16 shrink-0 items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
         <p className="truncate font-display text-2xl tracking-wide text-bone">Résumé</p>
         <div className="flex items-center gap-2">
           <a href={profile.resumePdf} download={profile.resumeName} className="rounded-md bg-bone px-4 py-2 text-xs font-bold text-ink">

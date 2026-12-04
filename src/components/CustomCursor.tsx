@@ -64,8 +64,8 @@ export default function CustomCursor() {
         height: size,
         opacity: visible ? 1 : 0,
         scale: down ? 0.85 : 1,
-        backgroundColor: label ? 'var(--accent-cursor)' : hoverLink ? 'rgba(244,241,236,0.08)' : 'rgba(244,241,236,1)',
-        borderColor: hoverLink && !label ? 'rgba(244,241,236,0.7)' : 'rgba(244,241,236,0)',
+        backgroundColor: label ? 'var(--accent-cursor)' : hoverLink ? 'var(--cursor-hover-bg)' : 'var(--cursor-dot)',
+        borderColor: hoverLink && !label ? 'var(--cursor-ring)' : 'rgba(244,241,236,0)',
       }}
       transition={{ type: 'spring', stiffness: 420, damping: 30 }}
     >
@@ -77,7 +77,8 @@ export default function CustomCursor() {
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
-            className="font-sans text-[11px] font-bold tracking-[0.18em] text-white"
+            className="font-sans text-[11px] font-bold tracking-[0.18em]"
+            style={{ color: 'var(--cursor-label-ink)' }}
           >
             {label}
           </motion.span>

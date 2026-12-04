@@ -28,7 +28,7 @@ export default function TopPicks() {
               >
                 {i + 1}
               </span>
-              <div className="relative z-10 h-[85%] w-[clamp(170px,20vw,220px)] overflow-hidden rounded-lg shadow-[-12px_0_30px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition duration-500 group-hover:-translate-y-2 group-hover:ring-white/30">
+              <div className="dark-canvas relative z-10 h-[85%] w-[clamp(170px,20vw,220px)] overflow-hidden rounded-lg shadow-[-12px_0_30px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition duration-500 group-hover:-translate-y-2 group-hover:ring-white/30">
                 <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-110">
                   <PosterBackdrop palette={pick.palette} />
                 </div>

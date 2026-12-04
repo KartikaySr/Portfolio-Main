@@ -23,6 +23,11 @@
 :root {
   color-scheme: dark;
   --gutter: clamp(16px, 4vw, 56px);
+  --hero-secondary-glow: rgba(90, 20, 120, 0.25);
+  --cursor-dot: rgba(244, 241, 236, 1);
+  --cursor-ring: rgba(244, 241, 236, 0.7);
+  --cursor-hover-bg: rgba(244, 241, 236, 0.08);
+  --cursor-label-ink: #090b08;
 }
 
 .theme-electric {
@@ -39,6 +44,66 @@
   --accent-glow-strong: rgba(245, 189, 69, 0.38);
   --accent-outline: rgba(245, 189, 69, 0.6);
   --accent-cursor: rgba(245, 189, 69, 0.92);
+  --cursor-label-ink: #120d04;
+}
+
+/* Pikachu Gold Theme — Electric Thunderbolt Yellow + Crimson Cheek Spark */
+.theme-pikachu {
+  color-scheme: dark;
+  --color-ink: #090803;
+  --color-ink-2: #141105;
+  --color-ink-3: #201a08;
+  --color-accent: #ffd60a;
+  --color-accent-2: #ffea56;
+  --color-bone: #fff9e6;
+  --color-mist: #d4c69c;
+  --color-smoke: #8e8057;
+  --accent-glow-soft: rgba(255, 214, 10, 0.11);
+  --accent-glow: rgba(255, 214, 10, 0.24);
+  --accent-glow-strong: rgba(255, 214, 10, 0.46);
+  --accent-outline: rgba(255, 214, 10, 0.72);
+  --accent-cursor: rgba(255, 214, 10, 0.96);
+  --hero-secondary-glow: rgba(239, 68, 68, 0.24);
+  --cursor-dot: rgba(255, 234, 86, 1);
+  --cursor-ring: rgba(255, 214, 10, 0.78);
+  --cursor-hover-bg: rgba(255, 214, 10, 0.12);
+  --cursor-label-ink: #140f02;
+}
+
+/* Editorial Light Theme — Warm Gallery Paper + Deep Charcoal + Forest Emerald */
+.theme-light {
+  color-scheme: light;
+  --color-ink: #f6f5ef;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #ebe9e0;
+  --color-accent: #16a34a;
+  --color-accent-2: #15803d;
+  --color-bone: #12141a;
+  --color-mist: #4a505d;
+  --color-smoke: #707786;
+  --accent-glow-soft: rgba(22, 163, 74, 0.08);
+  --accent-glow: rgba(22, 163, 74, 0.15);
+  --accent-glow-strong: rgba(22, 163, 74, 0.26);
+  --accent-outline: rgba(22, 163, 74, 0.55);
+  --accent-cursor: rgba(18, 20, 26, 0.94);
+  --hero-secondary-glow: rgba(56, 189, 248, 0.16);
+  --cursor-dot: rgba(18, 20, 26, 0.92);
+  --cursor-ring: rgba(18, 20, 26, 0.55);
+  --cursor-hover-bg: rgba(18, 20, 26, 0.07);
+  --cursor-label-ink: #ffffff;
+}
+
+/* Preserve luminous typography inside dark artwork posters & obsidian widgets when Light Theme is active */
+.theme-light .dark-canvas {
+  color-scheme: dark;
+  --color-ink: #07070a;
+  --color-ink-2: #0e0e13;
+  --color-ink-3: #16161d;
+  --color-accent: #b9ff4a;
+  --color-accent-2: #d2ff79;
+  --color-bone: #f4f1ec;
+  --color-mist: #b9b8c0;
+  --color-smoke: #85848e;
 }
 
 html {
@@ -74,7 +139,12 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: white;
+  color: #090b08;
+}
+
+.theme-light ::selection {
+  background: var(--color-accent);
+  color: #ffffff;
 }
 
 .gutter {
@@ -124,11 +194,61 @@ body {
   -webkit-text-stroke: 2px rgba(244, 241, 236, 0.28);
 }
 
+.theme-light .text-outline {
+  -webkit-text-stroke: 2px rgba(18, 20, 26, 0.22);
+}
+
 .glass {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.theme-light .glass:not(.dark-canvas) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
+  border: 1px solid rgba(18, 20, 26, 0.11);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+}
+
+.theme-light .grain {
+  opacity: 0.025;
+}
+
+.resume-sheet-card {
+  background: linear-gradient(180deg, #121218, #0c0c11);
+}
+
+.theme-pikachu .resume-sheet-card {
+  background: linear-gradient(180deg, #171306, #0d0b04);
+}
+
+.theme-light .resume-sheet-card {
+  background: linear-gradient(180deg, #ffffff, #faf9f5);
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.12);
+}
+
+.theme-light .skill-mono-badge {
+  filter: brightness(0.56) saturate(1.45);
+}
+
+/* Adapt subtle translucent white borders/rings/dividers on light surfaces outside dark artwork cards */
+.theme-light :not(.dark-canvas):not(.dark-canvas *) > [class*='ring-white/'],
+.theme-light section:not(.dark-canvas) [class*='ring-white/']:not(.dark-canvas):not(.dark-canvas *) {
+  --tw-ring-color: rgba(18, 20, 26, 0.1);
+}
+
+.theme-light header [class*='border-white/'],
+.theme-light section:not(.dark-canvas) [class*='border-white/']:not(.dark-canvas):not(.dark-canvas *) {
+  border-color: rgba(18, 20, 26, 0.14);
+}
+
+.theme-light .light-divider-grid {
+  background-color: rgba(18, 20, 26, 0.1);
+}
+
+.theme-light .light-subtle-pill {
+  background-color: rgba(18, 20, 26, 0.06);
 }
 
 .focus-ring:focus-visible,
