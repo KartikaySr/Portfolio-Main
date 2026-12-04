@@ -22,6 +22,7 @@ import CommandPalette from './components/CommandPalette';
 import { EASE } from './components/fx';
 import FlowMode from './components/FlowMode';
 import ModifiedMode from './components/ModifiedMode';
+import StoryProMode from './components/StoryProMode';
 
 // Overlays are only needed on demand — split them out of the first load.
 const PlayIntro = lazy(() => import('./components/PlayIntro'));
@@ -64,6 +65,12 @@ export default function App() {
   }
   if (mode === 'modified') {
     return <ModifiedMode onBack={() => {
+      window.history.replaceState({}, '', window.location.pathname);
+      window.location.reload();
+    }} />;
+  }
+  if (mode === 'story-pro' || mode === 'story') {
+    return <StoryProMode onBack={() => {
       window.history.replaceState({}, '', window.location.pathname);
       window.location.reload();
     }} />;
@@ -163,6 +170,9 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
             }}
             onModified={() => {
               window.location.assign(`${window.location.pathname}?mode=modified`);
+            }}
+            onStoryPro={() => {
+              window.location.assign(`${window.location.pathname}?mode=story-pro`);
             }}
           />
         )}

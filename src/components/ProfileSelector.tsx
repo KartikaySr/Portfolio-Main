@@ -24,7 +24,19 @@ export function ProfileAvatar({ id, size = 'lg' }: { id: ProfileId; size?: 'sm' 
   );
 }
 
-export default function ProfileSelector({ onPick, onFlow, onSwarm, onModified }: { onPick: (id: ProfileId) => void; onFlow: () => void; onSwarm: () => void; onModified: () => void }) {
+export default function ProfileSelector({
+  onPick,
+  onFlow,
+  onSwarm,
+  onModified,
+  onStoryPro,
+}: {
+  onPick: (id: ProfileId) => void;
+  onFlow: () => void;
+  onSwarm: () => void;
+  onModified: () => void;
+  onStoryPro: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onPick('portfolio');
@@ -53,7 +65,7 @@ export default function ProfileSelector({ onPick, onFlow, onSwarm, onModified }:
         Choose your view
       </motion.h2>
       <motion.ul
-        className="relative grid grid-cols-2 gap-6 sm:flex sm:gap-8"
+        className="relative grid grid-cols-2 gap-6 sm:flex sm:flex-wrap sm:justify-center sm:gap-8"
         initial="hidden"
         animate="show"
         transition={{ staggerChildren: 0.08, delayChildren: 0.2 }}
@@ -87,6 +99,38 @@ export default function ProfileSelector({ onPick, onFlow, onSwarm, onModified }:
             </button>
           </motion.li>
         ))}
+        <motion.li
+          key="story-pro"
+          className="col-span-2 flex justify-center sm:col-span-1"
+          variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
+        >
+          <button
+            type="button"
+            onClick={onStoryPro}
+            data-cursor="play"
+            className="group flex flex-col items-center gap-3 text-center"
+          >
+            <span className="relative rounded-xl ring-2 ring-transparent transition duration-300 group-hover:scale-105 group-hover:ring-bone group-focus-visible:ring-bone">
+              <span
+                className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl font-display text-bone sm:h-32 sm:w-32 md:h-36 md:w-36"
+                style={{
+                  background: 'radial-gradient(circle at 30% 25%, #2b5cff 0%, #543382 52%, #0b0b10 100%)',
+                }}
+              >
+                <span className="text-4xl sm:text-5xl">◈</span>
+              </span>
+              <span className="absolute -right-2 -top-2 rounded-full bg-bone px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-ink">
+                PRO
+              </span>
+            </span>
+            <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
+              Story Pro Mode
+            </span>
+            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
+              13-world 3D cinema presentation of the work
+            </span>
+          </button>
+        </motion.li>
       </motion.ul>
       <p className="relative mt-12 max-w-md text-center text-xs leading-relaxed text-smoke">
         Each view explores the same work; it only changes what appears first.
