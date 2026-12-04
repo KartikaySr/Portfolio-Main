@@ -20,7 +20,7 @@ function replaceExact(target, replacement, label) {
 // 1. Document title & subtle postMessage bridge styles
 replaceExact(
   '<title>The Last Boring Slide (Copy)</title>',
-  '<title>Kartikay Srivastava — River View · 3D Interactive Portfolio</title>',
+  '<title>Kartikay Srivastava — River View · 3D Interactive Portfolio</title><link rel="icon" type="image/svg+xml" href="/favicon.svg">',
   'document title'
 );
 

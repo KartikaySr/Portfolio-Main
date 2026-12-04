@@ -151,12 +151,19 @@ export function ProjectHighlightIcon({ title, color }: { title: string; color: s
   );
 }
 
-/** Compact monogram for the portfolio. */
+/** Compact KS monogram for the portfolio. */
 export function SeriesMark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`}>
-      <svg viewBox="0 0 24 32" className="h-[1.1em] w-auto" aria-hidden>
-        <path d="M5 26V6l14 20V6" fill="none" stroke="var(--color-accent)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <svg viewBox="0 0 42 32" className="h-[1.12em] w-auto" aria-hidden>
+        <path
+          d="M4 6V26M17.2 6L5.2 16.2M9.4 12.6L17.6 26M37.4 9.4C36.2 7.1 33.8 6 30.8 6C26.6 6 23.8 8 23.8 10.8C23.8 13.8 26.7 14.9 31 15.8C35.4 16.7 38.4 18 38.4 21C38.4 24.1 35.4 26 30.8 26C27.3 26 24.5 24.7 23.2 22.3"
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       <span className="font-sans text-[0.62em] font-bold tracking-[0.22em] text-mist">KARTIKAY</span>
     </span>
