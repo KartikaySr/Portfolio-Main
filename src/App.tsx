@@ -19,13 +19,16 @@ import ResumeSection from './components/ResumeViewer';
 import FinalCTA from './components/FinalCTA';
 import AssistantHub from './components/AssistantHub';
 import CommandPalette from './components/CommandPalette';
+import VipBanner from './components/VipBanner';
 import { EASE } from './components/fx';
 import StoryProMode from './components/StoryProMode';
+import { readVipContext } from './hooks/visitorPersonalization';
 
 // Overlays are only needed on demand — split them out of the first load.
 const PlayIntro = lazy(() => import('./components/PlayIntro'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
+const EngineeringColophon = lazy(() => import('./components/EngineeringColophon'));
 
 type Stage = 'opening' | 'profiles' | 'home';
 
@@ -81,7 +84,9 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [project, setProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [colophonOpen, setColophonOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [vip] = useState(() => readVipContext());
   const { scrollTo, lock, unlock } = useSmoothScroll();
 
   useEffect(() => {
@@ -192,9 +197,13 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
                 {sections[id]}
               </Scene>
             ))}
-            <FinalCTA onReplay={() => setStage('opening')} />
+            <FinalCTA onReplay={() => setStage('opening')} onOpenColophon={() => setColophonOpen(true)} />
           </main>
         </motion.div>
+      )}
+
+      {stage === 'home' && !swarmMode && (
+        <VipBanner vip={vip} onOpenProject={setProject} onOpenResume={() => setResumeOpen(true)} />
       )}
 
       {stage === 'home' && (
@@ -209,6 +218,8 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
           onNavigate={(target) => scrollTo(`#${target}`)}
           onOpenProject={setProject}
           onOpenResume={() => setResumeOpen(true)}
+          onOpenColophon={() => setColophonOpen(true)}
+          onToast={setToast}
         />
       )}
 
@@ -216,6 +227,7 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
         <AnimatePresence>{playing && <PlayIntro key="intro" onClose={closeIntro} />}</AnimatePresence>
         <AnimatePresence>{project && <ProjectModal key="project" project={project} onClose={closeProject} onSwitch={setProject} />}</AnimatePresence>
         <AnimatePresence>{resumeOpen && <ResumeModal key="resume" onClose={closeResume} />}</AnimatePresence>
+        <AnimatePresence>{colophonOpen && <EngineeringColophon key="colophon" onClose={() => setColophonOpen(false)} />}</AnimatePresence>
       </Suspense>
 
       <AnimatePresence>

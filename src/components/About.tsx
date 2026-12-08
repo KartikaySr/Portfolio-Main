@@ -1,8 +1,10 @@
-import { motion } from 'framer-motion';
-import { education, experience, profile } from '../data/portfolio';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { education, engineeringThesis, experience, profile } from '../data/portfolio';
 import { EASE, SectionHeading, Tilt } from './fx';
 
 export default function About() {
+  const [activeQ, setActiveQ] = useState<number | null>(0);
   const facts = [
     { k: 'Degree', v: 'B.Tech · CSE (AI & ML)', s: `${education[0].school} · ${education[0].score}` },
     { k: 'Current role', v: experience[0].role, s: `${experience[0].company} · ${experience[0].period}` },
@@ -85,6 +87,52 @@ export default function About() {
                   {i}
                 </span>
               ))}
+            </div>
+          </div>
+
+          <div className="mt-9">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.28em] text-accent-2">
+              Engineering Thesis · 4 Core Systems Questions
+            </p>
+            <div className="grid gap-2">
+              {engineeringThesis.map((t, idx) => {
+                const open = activeQ === idx;
+                return (
+                  <div
+                    key={t.num}
+                    className="overflow-hidden rounded-xl bg-ink-2 ring-1 ring-white/10 transition hover:ring-accent-2/40"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setActiveQ(open ? null : idx)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                    >
+                      <span className="flex items-baseline gap-3">
+                        <span className="font-mono text-[11px] font-bold text-accent">{t.num}</span>
+                        <span className="text-xs font-semibold leading-snug text-bone sm:text-[13px]">
+                          {t.question}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-mist">{open ? '−' : '+'}</span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {open && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: EASE }}
+                        >
+                          <p className="border-t border-white/10 px-4 pb-3.5 pt-2.5 text-xs leading-relaxed text-mist">
+                            {t.answer}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

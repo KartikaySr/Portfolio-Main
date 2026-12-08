@@ -56,14 +56,29 @@ replaceExact(
   'office world 0 rect'
 );
 replaceExact(
-  'let h=i.text("Better.",{x:150,y:800,size:400,font:"textBold",color:"#0c0d0f",tracking:-.055,valign:"base"})',
-  'let h=i.text("Ship.",{x:150,y:800,size:390,font:"textBold",color:"#0c0d0f",tracking:-.055,valign:"base"})',
-  'office world 1 text'
+  'function Y3(i){let{gfx:t,view:e}=i,n={word:W3("Build.",u=>Ln("displayBold",u))}',
+  'function Y3(i){let{gfx:t,view:e}=i,_mkCard=(src,tag,accent,x,y,w,h)=>{let q=q3(640,400);q.g.fillStyle="#0b0e16";q.g.fillRect(0,0,640,400);q.g.strokeStyle=accent;q.g.lineWidth=6;q.g.strokeRect(3,3,634,394);q.t.needsUpdate=!0;let m=new Qn({x,y,w,h,tex:q.t,order:2}),im=new Image();im.crossOrigin="anonymous";im.onload=()=>{let g=q.g;g.fillStyle="#0b0e16";g.fillRect(0,0,640,400);let sc=Math.max(628/im.width,388/im.height),dw=im.width*sc,dh=im.height*sc;g.save();g.beginPath();g.rect(6,6,628,388);g.clip();g.drawImage(im,(640-dw)*.5,(400-dh)*.3,dw,dh);let gr=g.createLinearGradient(0,250,0,394);gr.addColorStop(0,"rgba(8,10,16,0)");gr.addColorStop(1,"rgba(8,10,16,0.92)");g.fillStyle=gr;g.fillRect(6,250,628,144);g.fillStyle=accent;g.font="bold 21px Arial, sans-serif";g.fillText(tag,24,368);g.restore();g.strokeStyle=accent;g.lineWidth=6;g.strokeRect(3,3,634,394);q.t.needsUpdate=!0};im.src=src;return m},n={word:W3("Build.",u=>Ln("displayBold",u))}',
+  'office Marvel rapid-flip photo helper'
+);
+replaceExact(
+  'let h=i.text("Better.",{x:150,y:800,size:400,font:"textBold",color:"#0c0d0f",tracking:-.055,valign:"base"});u.add(h);',
+  'let h=i.text("Ship.",{x:150,y:800,size:390,font:"textBold",color:"#0c0d0f",tracking:-.055,valign:"base"}),_c1=_mkCard("/assets/story/rising-rajasthan.webp","JAIPUR \\u201924 \\u00B7 RISING RAJASTHAN PODIUM","#b9ff4a",1160,130,610,380);u.add(_c1,h);',
+  'office world 1 Marvel frame'
 );
 replaceExact(
   'let f=i.text("Better.",{x:960,y:560,size:560,font:"serifIt",color:"#0b2346",align:"center",valign:"middle",tracking:-.03})',
-  'let f=i.text("Systems.",{x:960,y:560,size:450,font:"serifIt",color:"#0b2346",align:"center",valign:"middle",tracking:-.03})',
-  'office world 2 text'
+  'let _c2a=_mkCard("/assets/story/fracht-nairobi.webp","NAIROBI \\u201925 \\u00B7 FRACHT FIELD OPS","#38bdf8",120,165,450,280),_c2b=_mkCard("/assets/story/iit-roorkee.webp","IIT ROORKEE \\u201925 \\u00B7 BITBYBIT TOP 4","#b9ff4a",1350,635,450,280);u.add(_c2a,_c2b);let f=i.text("Systems.",{x:960,y:560,size:430,font:"serifIt",color:"#0b2346",align:"center",valign:"middle",tracking:-.03})',
+  'office world 2 Marvel frames'
+);
+replaceExact(
+  'let f=i.text("better.",{x:960,y:540,size:210,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
+  'let _c4=_mkCard("/assets/story/amit-jain.webp","ET SUMMIT \\u00B7 WITH AMIT JAIN","#ffd60a",700,82,520,320);u.add(_c4);let f=i.text("tested.",{x:960,y:600,size:200,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
+  'office world 4 Marvel frame'
+);
+replaceExact(
+  'let d=i.text("better",{x:960,y:540,size:330,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04});u.add(d);',
+  'let _c5a=_mkCard("/assets/story/shantanu-naidu.webp","JAIPUR \\u00B7 WITH SHANTANU NAIDU","#c49cff",110,100,460,288),_c5b=_mkCard("/assets/story/sanjeev-kapoor.webp","ET SUMMIT \\u00B7 WITH SANJEEV KAPOOR","#ffc45d",1350,690,460,288);u.add(_c5a,_c5b);let d=i.text("shipped",{x:960,y:540,size:276,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04});u.add(d);',
+  'office world 5 Marvel frames'
 );
 replaceExact(
   'let f=i.text("BETTER",{x:960,y:560,size:980,font:"anton",color:"#15110a",align:"center",valign:"middle",tracking:0})',
@@ -71,19 +86,9 @@ replaceExact(
   'office world 3 text'
 );
 replaceExact(
-  'let f=i.text("better.",{x:960,y:540,size:210,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
-  'let f=i.text("tested.",{x:960,y:540,size:210,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
-  'office world 4 text'
-);
-replaceExact(
   '"better than better than better than better than better"',
   '"evidence over hype · bounded AI · full-stack systems"',
   'office world 5 background code'
-);
-replaceExact(
-  'let d=i.text("better",{x:960,y:540,size:330,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04})',
-  'let d=i.text("shipped",{x:960,y:540,size:290,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04})',
-  'office world 5 foreground word'
 );
 replaceExact(
   'let f="better ".repeat(80)',
@@ -423,6 +428,11 @@ replaceExact(
   'A.set("Jaipur, India · Software Engineer (AI & ML) · Class of 2027")',
   'pile subtitle line'
 );
+replaceExact(
+  'for(let U=-14;U<0;U++){let j=x(U,0);j.material=v}',
+  '{let _sf=["/assets/story/rising-rajasthan.webp","/assets/story/fracht-nairobi.webp","/assets/story/iit-roorkee.webp","/assets/story/amit-jain.webp","/assets/story/shantanu-naidu.webp","/assets/story/sanjeev-kapoor.webp"],_tl=new ba;for(let U=-14;U<0;U++){if(U>=-7&&U<=-2){let _m=x(U,1);_tl.load(_sf[-U-2],J=>{J.colorSpace=Mn;J.anisotropy=8;_m.material.uniforms.tA.value=J})}else{let j=x(U,0);j.material=v}}}',
+  'pile golden-hour 3D story photo monument frames'
+);
 
 // 14. Scene 13 (questions): Finale — Let's Build Something Real
 replaceExact(
@@ -476,6 +486,8 @@ replaceExact(
 const bridgeScript = `<script>
 (function(){
   window.__riverMode = 'ppt';
+  window.__execCut = false;
+  var EXEC_SCENES = [0, 1, 4, 5, 12];
 
   function computeProgress(d) {
     try {
@@ -523,6 +535,7 @@ const bridgeScript = `<script>
         auto: !!d.auto,
         muted: !!d.muted,
         mode: window.__riverMode || 'ppt',
+        execCut: !!window.__execCut,
         progress: computeProgress(d)
       }, '*');
     } catch (e) {}
@@ -532,8 +545,28 @@ const bridgeScript = `<script>
     var d = window.__deck;
     if (d && d.on && window.ready) {
       clearInterval(poll);
-      d.on('move', emitState);
-      d.on('auto', emitState);
+      d.on('move', function() {
+        if (window.__execCut && d.auto && !d.trans) {
+          var cur = d.cur;
+          if (EXEC_SCENES.indexOf(cur) === -1) {
+            var nextTarget = 12;
+            for (var k = 0; k < EXEC_SCENES.length; k++) {
+              if (EXEC_SCENES[k] > cur) { nextTarget = EXEC_SCENES[k]; break; }
+            }
+            setTimeout(function() {
+              d.jump(nextTarget, 0);
+              d.setAuto(true);
+              emitState();
+            }, 24);
+            return;
+          }
+        }
+        emitState();
+      });
+      d.on('auto', function() {
+        if (!d.auto && d.cur >= 12) window.__execCut = false;
+        emitState();
+      });
       d.on('mute', emitState);
       emitState();
       window.parent.postMessage({ type: 'story-pro:ready' }, '*');
@@ -601,6 +634,7 @@ const bridgeScript = `<script>
     else if (msg.cmd === 'setMode') {
       var m = msg.mode || 'ppt';
       window.__riverMode = m;
+      if (m !== 'video') window.__execCut = false;
       if (m === 'video') {
         var info = d.info();
         var sc = d.scenes && d.scenes[info.index];
@@ -617,7 +651,14 @@ const bridgeScript = `<script>
     }
     else if (msg.cmd === 'replayVideo') {
       window.__riverMode = 'video';
+      window.__execCut = false;
       d.jump(0, 0);
+      setTimeout(function() { d.setAuto(true); emitState(); }, 60);
+    }
+    else if (msg.cmd === 'execCut') {
+      window.__riverMode = 'video';
+      window.__execCut = true;
+      d.jump(0, 2);
       setTimeout(function() { d.setAuto(true); emitState(); }, 60);
     }
     else if (msg.cmd === 'focus') {

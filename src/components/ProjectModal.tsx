@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { projects, type Project } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
+import { useExploredProjects } from '../hooks/visitorPersonalization';
 import { EASE, Magnetic } from './fx';
 import { ProjectArt } from './Poster';
+import ProjectSandbox from './ProjectSandbox';
 
 const block = {
   hidden: { opacity: 0, y: 24, filter: 'blur(8px)' },
@@ -14,6 +16,11 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
   useScrollLock(true);
   const scroller = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const { explored, markExplored, recommendNext } = useExploredProjects();
+
+  useEffect(() => {
+    markExplored(project.id);
+  }, [project.id, markExplored]);
 
   useEffect(() => {
     const prevFocus = document.activeElement as HTMLElement | null;
@@ -30,7 +37,8 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
     scroller.current?.scrollTo({ top: 0 });
   }, [project.id]);
 
-  const more = projects.filter((p) => p.id !== project.id);
+  const nextRecommended = recommendNext(project.id);
+  const more = [nextRecommended, ...projects.filter((p) => p.id !== project.id && p.id !== nextRecommended.id)];
 
   return (
     <motion.div className="fixed inset-0 z-[140]" role="dialog" aria-modal="true" aria-labelledby={`title-${project.id}-modal`}>
@@ -93,6 +101,19 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
               {project.logline}
             </motion.p>
 
+            {project.verificationScope && (
+              <motion.div
+                variants={block}
+                className="mt-4 rounded-xl border border-white/10 bg-ink px-4 py-3 text-xs leading-relaxed text-mist"
+                style={{ borderLeftColor: project.palette.accent, borderLeftWidth: 3 }}
+              >
+                <strong className="mr-2 font-mono text-[10px] uppercase tracking-[0.2em] text-accent-2">
+                  Verification Scope:
+                </strong>
+                <span>{project.verificationScope}</span>
+              </motion.div>
+            )}
+
             {(project.github || project.liveDemo) && (
               <motion.div variants={block} className="mt-6 flex flex-wrap gap-3">
                 {project.github && (
@@ -115,7 +136,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                       target="_blank"
                       rel="noreferrer"
                       data-cursor="link"
-                      className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:bg-white"
+                      className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:opacity-90"
                     >
                       Open live demo ↗
                     </a>
@@ -127,7 +148,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
             {/* impact */}
             {project.metrics.length > 0 && <motion.section variants={block} className="mt-12">
               <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-2">Evidence &amp; metrics</h3>
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="light-divider-grid grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-3 lg:grid-cols-4">
                 {project.metrics.map((m, i) => (
                   <motion.div
                     key={m.label}
@@ -144,6 +165,33 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                 ))}
               </div>
             </motion.section>}
+
+            {/* Live Interactive System Sandbox */}
+            <motion.section variants={block} className="mt-8">
+              <ProjectSandbox project={project} />
+            </motion.section>
+
+            {/* First-Principles Trade-off & Failure Mode */}
+            {(project.tradeoff || project.failureMode) && (
+              <motion.section variants={block} className="mt-8 grid gap-4 sm:grid-cols-2">
+                {project.tradeoff && (
+                  <div className="rounded-xl bg-ink p-5 ring-1 ring-white/10">
+                    <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.26em] text-accent-2">
+                      Key Architectural Trade-off
+                    </h3>
+                    <p className="text-sm leading-relaxed text-bone/85">{project.tradeoff}</p>
+                  </div>
+                )}
+                {project.failureMode && (
+                  <div className="rounded-xl bg-ink p-5 ring-1 ring-white/10">
+                    <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.26em] text-accent-2">
+                      Failure Mode &amp; Safety Boundary
+                    </h3>
+                    <p className="text-sm leading-relaxed text-bone/85">{project.failureMode}</p>
+                  </div>
+                )}
+              </motion.section>
+            )}
 
             <div className="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr]">
               <motion.section variants={block}>
@@ -220,10 +268,22 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                     type="button"
                     data-cursor="view"
                     onClick={() => onSwitch(p)}
-                    className="group relative aspect-video overflow-hidden rounded-xl text-left ring-1 ring-white/10 transition hover:ring-white/30"
+                    className="dark-canvas group relative aspect-video overflow-hidden rounded-xl text-left ring-1 ring-white/10 transition hover:ring-white/30"
                   >
                     <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-110">
                       <ProjectArt project={p} />
+                    </div>
+                    <div className="absolute left-3 top-3 flex gap-1.5">
+                      {p.id === nextRecommended.id && (
+                        <span className="rounded bg-accent px-2 py-0.5 text-[9.5px] font-bold tracking-wider text-[#080a08]">
+                          RECOMMENDED NEXT
+                        </span>
+                      )}
+                      {explored.includes(p.id) && (
+                        <span className="rounded bg-black/65 px-2 py-0.5 text-[9.5px] font-bold text-accent-2 backdrop-blur">
+                          ✓ EXPLORED
+                        </span>
+                      )}
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-mist">{p.genre}</p>

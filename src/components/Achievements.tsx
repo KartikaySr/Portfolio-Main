@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { achievements, certifications, profile } from '../data/portfolio';
 import { EASE, SectionHeading, Tilt } from './fx';
 import { RailButtons } from './Rail';
+import StoryFramesReel from './StoryFramesReel';
 
 function Laurel({ side }: { side: 'l' | 'r' }) {
   return (
@@ -62,6 +63,9 @@ export default function Achievements() {
           </motion.div>
         ))}
       </div>
+
+      {/* 3D Origami Paper-Unfold Real-World Fieldwork & Builder Encounters */}
+      <StoryFramesReel />
 
       {/* certifications rail */}
       <div className="mt-16">

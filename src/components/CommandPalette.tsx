@@ -27,10 +27,14 @@ export default function CommandPalette({
   onNavigate,
   onOpenProject,
   onOpenResume,
+  onOpenColophon,
+  onToast,
 }: {
   onNavigate: (target: string) => void;
   onOpenProject: (project: Project) => void;
   onOpenResume: () => void;
+  onOpenColophon: () => void;
+  onToast?: (msg: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -60,12 +64,81 @@ export default function CommandPalette({
         onOpenProject(project);
       },
     }));
+    const vipMatch = query.trim().match(/^vip\s+(.+)$/i);
+    const dynamicVipTarget = vipMatch ? vipMatch[1].trim() : '';
+    const copyVipLink = (company: string, lens: string, river = false) => {
+      const url = new URL(window.location.origin + window.location.pathname);
+      if (river) url.searchParams.set('mode', 'river');
+      url.searchParams.set('for', company);
+      url.searchParams.set('lens', lens);
+      navigator.clipboard?.writeText(url.toString()).catch(() => {});
+      setOpen(false);
+      onToast?.(`Copied VIP link for ${company} (${lens})`);
+    };
+
+    const vipDynamicCommands: Command[] = dynamicVipTarget
+      ? [
+          {
+            id: `vip-dyn-ai`,
+            label: `Copy VIP AI Link for "${dynamicVipTarget}"`,
+            category: 'VIP Link Builder',
+            keywords: `vip ${dynamicVipTarget} ai`,
+            action: () => copyVipLink(dynamicVipTarget, 'ai', false),
+          },
+          {
+            id: `vip-dyn-river`,
+            label: `Copy VIP 3D River View Link for "${dynamicVipTarget}"`,
+            category: 'VIP Link Builder',
+            keywords: `vip ${dynamicVipTarget} river 3d`,
+            action: () => copyVipLink(dynamicVipTarget, 'ai', true),
+          },
+          {
+            id: `vip-dyn-backend`,
+            label: `Copy VIP Backend Link for "${dynamicVipTarget}"`,
+            category: 'VIP Link Builder',
+            keywords: `vip ${dynamicVipTarget} backend`,
+            action: () => copyVipLink(dynamicVipTarget, 'backend', false),
+          },
+        ]
+      : [];
+
     return [
+      ...vipDynamicCommands,
       ...sectionCommands,
       ...projectCommands,
       {
+        id: 'open-river-view',
+        label: 'Launch River View (3D Interactive PPT / Video / Cursor)',
+        category: 'Experience Mode',
+        keywords: 'river view 3d story video ppt cursor',
+        action: () => {
+          setOpen(false);
+          window.location.assign(`${window.location.pathname}?mode=river`);
+        },
+      },
+      {
+        id: 'open-swarm-mode',
+        label: 'Launch Swarm Mode (36-Agent Live Rebuild)',
+        category: 'Experience Mode',
+        keywords: 'swarm rebuild agents cursors',
+        action: () => {
+          setOpen(false);
+          window.location.assign(`${window.location.pathname}?mode=swarm`);
+        },
+      },
+      {
+        id: 'open-colophon',
+        label: 'Under the Hood — How This Portfolio Is Engineered',
+        category: 'System Spec',
+        keywords: 'colophon architecture webgl shaders engineering spec under the hood',
+        action: () => {
+          setOpen(false);
+          onOpenColophon();
+        },
+      },
+      {
         id: 'open-resume',
-        label: 'Open résumé viewer',
+        label: 'Open SDE Résumé PDF Viewer',
         category: 'Quick action',
         keywords: 'cv pdf resume view',
         action: () => {
@@ -73,8 +146,22 @@ export default function CommandPalette({
           onOpenResume();
         },
       },
+      {
+        id: 'vip-google',
+        label: 'Copy VIP Link · Curated for Google (AI Lens)',
+        category: 'VIP Link Builder · Type "vip <Company>"',
+        keywords: 'vip share link google recruiter outreach personalize',
+        action: () => copyVipLink('Google', 'ai', false),
+      },
+      {
+        id: 'vip-meta',
+        label: 'Copy VIP Link · Curated for Meta (Full-Stack Lens)',
+        category: 'VIP Link Builder · Type "vip <Company>"',
+        keywords: 'vip share link meta fullstack outreach personalize',
+        action: () => copyVipLink('Meta', 'fullstack', false),
+      },
     ];
-  }, [onNavigate, onOpenProject, onOpenResume]);
+  }, [onNavigate, onOpenColophon, onOpenProject, onOpenResume, onToast, query]);
 
   const filtered = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -170,7 +257,7 @@ export default function CommandPalette({
                   id="command-search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Jump to a section or project…"
+                  placeholder="Jump to a section, project, or type 'vip Google'…"
                   className="h-14 min-w-0 flex-1 bg-transparent text-sm text-bone outline-none placeholder:text-smoke"
                 />
                 <kbd className="rounded border border-white/15 px-2 py-1 font-mono text-[10px] text-smoke">ESC</kbd>

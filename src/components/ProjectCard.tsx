@@ -1,9 +1,15 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import type { Project } from '../data/portfolio';
+import { readVipContext, useExploredProjects } from '../hooks/visitorPersonalization';
 import { EASE, Tilt } from './fx';
 import { ProjectArt } from './Poster';
 
 export default function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const { explored } = useExploredProjects();
+  const vip = useMemo(() => readVipContext(), []);
+  const isExplored = explored.includes(project.id);
+  const isCuratedMatch = Boolean((vip.forTarget || vip.lens) && vip.priorityProjectIds.includes(project.id));
   return (
     <motion.article
       className="w-[84vw] shrink-0 snap-start sm:w-[62vw] lg:w-[46vw] xl:w-[42vw]"
@@ -37,7 +43,19 @@ export default function ProjectCard({ project, index, onOpen }: { project: Proje
             <span className="font-display text-xl leading-none text-accent-2">K</span>
             <span className="text-[10px] font-bold tracking-[0.34em] text-bone/80">CASE STUDY</span>
           </div>
-          <span className="absolute right-5 top-5 rounded border border-white/30 px-1.5 py-px text-[10px] font-bold text-bone sm:right-7 sm:top-7">{project.status}</span>
+          <div className="absolute right-5 top-5 flex items-center gap-1.5 sm:right-7 sm:top-7">
+            {isCuratedMatch && (
+              <span className="rounded bg-accent px-1.5 py-px text-[9.5px] font-bold tracking-wider text-ink">
+                ★ CURATED
+              </span>
+            )}
+            {isExplored && (
+              <span className="rounded border border-accent-2/50 bg-black/55 px-1.5 py-px text-[9.5px] font-bold text-accent-2 backdrop-blur">
+                ✓ EXPLORED
+              </span>
+            )}
+            <span className="rounded border border-white/30 px-1.5 py-px text-[10px] font-bold text-bone">{project.status}</span>
+          </div>
 
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 [transform:translateZ(40px)]">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-mist">{project.genre}</p>

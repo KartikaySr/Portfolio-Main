@@ -3,17 +3,25 @@ import {
   achievements,
   certifications,
   education,
+  engineeringThesis,
   experience,
   profile,
   projects,
   seasons,
   skillCategories,
   skillEvidence,
+  storyFrames,
   topPicks,
 } from '../data/portfolio';
 import ProjectDetailContent from './ProjectDetailContent';
 import { ResumeSheet } from './ResumeViewer';
 import { useMedia } from '../hooks/useMedia';
+import {
+  readRiverContinuity,
+  readVipContext,
+  saveRiverContinuity,
+  type RiverContinuity,
+} from '../hooks/visitorPersonalization';
 import './story-pro-mode.css';
 
 type StoryProModeProps = {
@@ -21,7 +29,7 @@ type StoryProModeProps = {
 };
 
 type InteractionMode = 'ppt' | 'video' | 'cursor';
-type DossierTab = 'projects' | 'journey' | 'skills' | 'credentials' | 'profile';
+type DossierTab = 'projects' | 'frames' | 'journey' | 'skills' | 'credentials' | 'profile';
 
 type ChapterMeta = {
   id: string;
@@ -198,6 +206,7 @@ type DeckState = {
   notes: string;
   auto: boolean;
   muted: boolean;
+  execCut?: boolean;
   progress: number;
 };
 
@@ -234,6 +243,8 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
   const [selectedProjectId, setSelectedProjectId] = useState<string>(projects[0]?.id ?? 'mindineers');
   const [selectedSkill, setSelectedSkill] = useState<string>('Python');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [vip] = useState(() => readVipContext());
+  const [resumeBookmark, setResumeBookmark] = useState<RiverContinuity | null>(() => readRiverContinuity());
 
   const currentChapter = STORY_CHAPTERS[deckState.index] ?? STORY_CHAPTERS[0];
   const hasOverlay = chaptersOpen || dossierOpen || resumeOpen;
@@ -337,9 +348,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       if (data.type === 'story-pro:state') {
         setDeckReady(true);
         const nextAuto = Boolean(data.auto);
+        const idx = typeof data.index === 'number' ? data.index : 0;
+        const chMeta = STORY_CHAPTERS[idx] ?? STORY_CHAPTERS[0];
         setDeckState({
           scene: data.scene,
-          index: data.index,
+          index: idx,
           beat: data.beat,
           beatCount: data.beatCount || 1,
           total: data.total || 13,
@@ -347,8 +360,13 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           notes: data.notes || '',
           auto: nextAuto,
           muted: Boolean(data.muted),
-          progress: typeof data.progress === 'number' ? data.progress : (data.index || 0) / 13,
+          execCut: Boolean(data.execCut),
+          progress: typeof data.progress === 'number' ? data.progress : idx / 13,
         });
+        if (idx > 0) {
+          setResumeBookmark(null);
+          saveRiverContinuity({ index: idx, scene: chMeta.id, num: chMeta.num, title: chMeta.title });
+        }
         if (nextAuto && interactionMode !== 'video') {
           setInteractionMode('video');
         }
@@ -653,6 +671,108 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
         </div>
       </header>
 
+      {/* VIP Curation or Returning-Visitor Continuity Ribbon */}
+      {!hasOverlay && !notesOpen && (vip.forTarget || vip.lens || (resumeBookmark && deckState.index === 0)) && (
+        <div
+          className="story-pro-chrome"
+          style={{
+            position: 'fixed',
+            left: 'max(16px, env(safe-area-inset-left, 16px))',
+            bottom: 'calc(68px + env(safe-area-inset-bottom, 0px))',
+            zIndex: 28,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            maxWidth: 'calc(100vw - 32px)',
+          }}
+        >
+          {(vip.forTarget || vip.lens) && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '7px 13px',
+                borderRadius: 999,
+                background: 'rgba(8, 13, 22, 0.88)',
+                border: '1px solid rgba(56, 189, 248, 0.45)',
+                backdropFilter: 'blur(18px)',
+                fontSize: 12,
+                color: '#e6effa',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
+              }}
+            >
+              <span style={{ color: '#38bdf8', fontWeight: 800 }}>✦</span>
+              <span>
+                {vip.forTarget ? (
+                  <>
+                    Curated for <strong>{vip.forTarget}</strong> ·{' '}
+                  </>
+                ) : null}
+                <span style={{ color: '#9cc2e6' }}>{vip.lensLabel}</span>
+              </span>
+              <button
+                type="button"
+                style={{
+                  all: 'unset',
+                  cursor: 'pointer',
+                  padding: '2px 9px',
+                  borderRadius: 999,
+                  background: 'linear-gradient(135deg, #38bdf8, #2dd4bf)',
+                  color: '#04131d',
+                  fontWeight: 700,
+                  fontSize: 11,
+                }}
+                onClick={() => {
+                  setInteractionMode('video');
+                  sendDeckCommand('execCut');
+                  focusStage();
+                }}
+              >
+                ⚡ Play 60s Cut
+              </button>
+            </div>
+          )}
+
+          {resumeBookmark && deckState.index === 0 && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '7px 12px',
+                borderRadius: 999,
+                background: 'rgba(8, 13, 22, 0.86)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                backdropFilter: 'blur(18px)',
+                fontSize: 12,
+                color: '#dce5f2',
+              }}
+            >
+              <button
+                type="button"
+                style={{ all: 'unset', cursor: 'pointer', fontWeight: 700, color: '#7dd3fc' }}
+                onClick={() => {
+                  sendDeckCommand('jump', { target: resumeBookmark.scene, beat: 0 });
+                  setResumeBookmark(null);
+                  focusStage();
+                }}
+              >
+                ↻ Resume Ch. {resumeBookmark.num} · {resumeBookmark.title} →
+              </button>
+              <button
+                type="button"
+                aria-label="Dismiss resume prompt"
+                style={{ all: 'unset', cursor: 'pointer', color: '#8b95a7', fontSize: 12 }}
+                onClick={() => setResumeBookmark(null)}
+              >
+                ✕
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Story Narration / Cinema Subtitles Ribbon */}
       {notesOpen && !hasOverlay && deckState.notes && (
         <aside className="story-pro-notes-bar" aria-live="polite">
@@ -845,6 +965,22 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
             <button
               type="button"
+              className={`story-pro-video-mini ${deckState.execCut ? 'is-active' : ''}`}
+              onClick={() => {
+                if (deckState.execCut) {
+                  sendDeckCommand('replayVideo');
+                } else {
+                  sendDeckCommand('execCut');
+                }
+                focusStage();
+              }}
+              title="Play the 60-second 5-chapter Executive Highlight Cut"
+            >
+              ⚡ 60s Cut
+            </button>
+
+            <button
+              type="button"
               className={`story-pro-video-mini story-pro-hide-mobile ${notesOpen ? 'is-active' : ''}`}
               onClick={() => {
                 setNotesOpen((v) => !v);
@@ -1027,10 +1163,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               {(
                 [
                   ['projects', `Case Studies (${projects.length})`],
+                  ['frames', `Fieldwork & Encounters (${storyFrames.length})`],
                   ['journey', `Experience & Education`],
                   ['skills', `Skills & Proof (33)`],
                   ['credentials', `Awards & Credentials (${certifications.length})`],
-                  ['profile', `Profile, Highlights & Links`],
+                  ['profile', `Profile, Thesis & Links`],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -1120,6 +1257,70 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                 </div>
               )}
 
+              {/* TAB 1B: 6 REAL-WORLD FIELDWORK & BUILDER ENCOUNTER FRAMES */}
+              {dossierTab === 'frames' && (
+                <div style={{ display: 'grid', gap: 18 }}>
+                  <p style={{ margin: 0, fontSize: 14, color: '#b9c3d4', maxWidth: 820, lineHeight: 1.6 }}>
+                    Real-world fieldwork, national podiums, and conversations with iconic Indian builders — the exact 6 frames woven into Chapter 01’s rapid-flip breakout and Chapter 12’s golden-hour 3D monument wall.
+                  </p>
+                  <div className="story-pro-cards-grid">
+                    {storyFrames.map((frame) => (
+                      <article
+                        key={frame.id}
+                        className="story-pro-info-card"
+                        style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+                      >
+                        <div style={{ position: 'relative', aspectRatio: '16 / 10', background: '#05070c' }}>
+                          <img
+                            src={frame.image}
+                            alt={`${frame.title} — ${frame.personOrEvent}`}
+                            loading="lazy"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: 10,
+                              left: 12,
+                              padding: '3px 9px',
+                              borderRadius: 999,
+                              background: 'rgba(6, 9, 15, 0.78)',
+                              fontFamily: 'JetBrains Mono, monospace',
+                              fontSize: 10,
+                              fontWeight: 700,
+                              color: frame.accent,
+                            }}
+                          >
+                            {frame.num} · {frame.stamp}
+                          </span>
+                        </div>
+                        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+                          <small style={{ marginBottom: 0 }}>
+                            {frame.location} · {frame.year}
+                          </small>
+                          <h3 style={{ margin: 0 }}>{frame.title}</h3>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: '#dce4f2' }}>{frame.personOrEvent}</div>
+                          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: '#b8c2d4' }}>{frame.context}</p>
+                          <div
+                            style={{
+                              marginTop: 'auto',
+                              paddingTop: 10,
+                              borderTop: '1px solid rgba(255,255,255,0.08)',
+                              fontSize: 12,
+                              lineHeight: 1.5,
+                              color: '#eef3fb',
+                            }}
+                          >
+                            <strong style={{ color: frame.accent }}>Takeaway: </strong>
+                            {frame.takeaway}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* TAB 2: EXPERIENCE, EDUCATION & SEASONS */}
               {dossierTab === 'journey' && (
                 <div style={{ display: 'grid', gap: 28 }}>
@@ -1136,6 +1337,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                           <ul>
                             {exp.points.map((pt) => (
                               <li key={pt}>{pt}</li>
+                            ))}
+                            {exp.fieldNotes.map((fn) => (
+                              <li key={fn} style={{ color: '#9fb4cc' }}>
+                                {fn}
+                              </li>
                             ))}
                           </ul>
                         </div>
@@ -1357,6 +1563,23 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                           kartikaysrivastava.in ↗
                         </a>
                       </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 style={{ margin: '0 0 14px', fontSize: 18, color: '#fff' }}>
+                      Engineering Thesis · 4 Core Systems Questions
+                    </h3>
+                    <div className="story-pro-cards-grid">
+                      {engineeringThesis.map((item) => (
+                        <div key={item.num} className="story-pro-info-card">
+                          <small>Question {item.num}</small>
+                          <h3 style={{ fontSize: 15.5, lineHeight: 1.4 }}>{item.question}</h3>
+                          <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.55, color: '#c8d2e3' }}>
+                            {item.answer}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
 

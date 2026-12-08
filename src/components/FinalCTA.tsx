@@ -5,7 +5,7 @@ import { useSmoothScroll } from '../hooks/smoothScroll';
 import { EASE, Magnetic, Particles } from './fx';
 import { SeriesMark } from './Poster';
 
-export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
+export default function FinalCTA({ onReplay, onOpenColophon }: { onReplay: () => void; onOpenColophon?: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollTo } = useSmoothScroll();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.2'] });
@@ -100,6 +100,11 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
         <button type="button" onClick={onReplay} className="hover:text-bone">
           ▶ REPLAY OPENING
         </button>
+        {onOpenColophon && (
+          <button type="button" onClick={onOpenColophon} className="text-accent-2 hover:text-bone">
+            ⚙ UNDER THE HOOD · SYSTEM SPEC
+          </button>
+        )}
       </div>
 
       <footer className="absolute inset-x-0 bottom-0 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">

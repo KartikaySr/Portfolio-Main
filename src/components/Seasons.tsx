@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { seasons } from '../data/portfolio';
+import { experience, seasons } from '../data/portfolio';
 import { EASE, SectionHeading } from './fx';
 import EpisodeCard from './EpisodeCard';
 import { RailButtons } from './Rail';
 
 export default function Seasons() {
   const [active, setActive] = useState(seasons.length - 2);
+  const [notesOpen, setNotesOpen] = useState(false);
   const season = seasons[active];
   const rail = useRef<HTMLDivElement>(null);
 
@@ -68,6 +69,75 @@ export default function Seasons() {
           </div>
         </motion.div>
       </AnimatePresence>
+
+      {/* Expandable Role Field Notes & On-Site Proof (1-click progressive depth) */}
+      <div className="gutter mt-2">
+        <button
+          type="button"
+          aria-expanded={notesOpen}
+          onClick={() => setNotesOpen((v) => !v)}
+          className="glass inline-flex min-h-10 items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide text-bone transition hover:border-accent-2/50"
+        >
+          <span className="text-accent">✦</span>
+          <span>{notesOpen ? 'Hide Internship Engineering Field Notes & Proof' : 'Inspect Internship Engineering Field Notes & Proof (3 Roles)'}</span>
+          <span className="text-mist">{notesOpen ? '▴' : '▾'}</span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {notesOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="overflow-hidden"
+            >
+              <div className="mt-5 grid gap-4 lg:grid-cols-3">
+                {experience.map((exp) => (
+                  <article
+                    key={exp.company}
+                    className="flex flex-col justify-between rounded-2xl bg-ink-2 p-5 ring-1 ring-white/10"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent-2">
+                          {exp.period}
+                        </span>
+                        <span className="text-[11px] text-smoke">{exp.place}</span>
+                      </div>
+                      <h4 className="mt-1.5 font-display text-2xl tracking-wide text-bone">{exp.company}</h4>
+                      <p className="text-xs font-semibold text-mist">{exp.role}</p>
+                      <ul className="mt-3.5 space-y-2 text-xs leading-relaxed text-bone/80">
+                        {exp.fieldNotes.map((fn) => (
+                          <li key={fn} className="flex gap-2">
+                            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                            <span>{fn}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    {exp.proofImage && (
+                      <figure className="dark-canvas relative mt-4 overflow-hidden rounded-xl ring-1 ring-white/10">
+                        <img
+                          src={exp.proofImage}
+                          alt={exp.proofCaption ?? exp.company}
+                          loading="lazy"
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                        {exp.proofCaption && (
+                          <figcaption className="bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 py-2 text-[10px] font-medium text-bone">
+                            {exp.proofCaption}
+                          </figcaption>
+                        )}
+                      </figure>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   );
 }

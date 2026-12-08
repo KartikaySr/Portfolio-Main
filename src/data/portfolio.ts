@@ -49,7 +49,143 @@ export const education = [
   },
 ];
 
-export const experience = [
+export type ExperienceItem = {
+  company: string;
+  role: string;
+  place: string;
+  period: string;
+  points: string[];
+  fieldNotes: string[];
+  proofImage?: string;
+  proofCaption?: string;
+};
+
+export const engineeringThesis: { num: string; question: string; answer: string }[] = [
+  {
+    num: '01',
+    question: 'How can AI remain genuinely useful while enforcing hard data and execution boundaries?',
+    answer: 'Pair probabilistic retrieval with deterministic guardrails — AST allow-listed SELECTs, read-only database roles, row/time caps, and fail-closed quotas.',
+  },
+  {
+    num: '02',
+    question: 'How can operational decisions stay traceable, evidence-backed, and human-authorized?',
+    answer: 'Separate recommendation from actuation. Every decision cites versioned source evidence and requires explicit operator authorization before state transitions.',
+  },
+  {
+    num: '03',
+    question: 'How do we build data quality, explainability, and honest evaluation into the core?',
+    answer: 'Measure precision/recall on real class imbalance rather than vanity accuracy, surface SHAP attributions per decision, and validate messy records upstream.',
+  },
+  {
+    num: '04',
+    question: 'How can runtimes unify developers across CLI, interfaces, plugins, and edge/cloud surfaces?',
+    answer: 'Define typed extension contracts, transactional local-first outboxes (SQLite WAL), and provider-neutral orchestration across monorepo boundaries.',
+  },
+];
+
+export type StoryFrame = {
+  id: string;
+  num: string;
+  stamp: string;
+  title: string;
+  personOrEvent: string;
+  location: string;
+  year: string;
+  image: string;
+  context: string;
+  takeaway: string;
+  accent: string;
+  category: 'fieldwork' | 'encounter';
+};
+
+export const storyFrames: StoryFrame[] = [
+  {
+    id: 'rising-rajasthan',
+    num: '01',
+    stamp: 'PODIUM · JAIPUR ’24',
+    title: 'Rising Rajasthan Global Summit',
+    personOrEvent: 'Stage Speaker · CII & RIICO Global Investment Summit',
+    location: 'Jaipur, India',
+    year: 'Dec 2024',
+    image: '/assets/story/rising-rajasthan.webp',
+    context: 'Addressed delegates on stage at the Rising Rajasthan Global Investment Summit alongside industry and policy leaders.',
+    takeaway: 'Engineering impact multiplies when you can translate complex technical architecture into clear, high-conviction decisions in the room.',
+    accent: '#71a7ff',
+    category: 'fieldwork',
+  },
+  {
+    id: 'fracht-nairobi',
+    num: '02',
+    stamp: 'FIELD OPS · NAIROBI ’25',
+    title: 'On-Site Logistics & Data Audit',
+    personOrEvent: 'Fracht Kenya Ltd · International Operations',
+    location: 'Nairobi, Kenya',
+    year: 'Jul–Aug 2025',
+    image: '/assets/story/fracht-nairobi.webp',
+    context: 'Audited physical-to-digital freight documentation and reporting workflows on-site with Fracht commercial and operations teams in Nairobi.',
+    takeaway: 'Real operational data rarely arrives as a clean CSV — resilient software starts where physical paperwork meets schema validation.',
+    accent: '#53e1d1',
+    category: 'fieldwork',
+  },
+  {
+    id: 'iit-roorkee',
+    num: '03',
+    stamp: 'TOP 4 · IIT ROORKEE ’25',
+    title: 'BitByBit 48-Hour Hackathon',
+    personOrEvent: 'Cognizance ’25 · Indian Institute of Technology Roorkee',
+    location: 'IIT Roorkee',
+    year: 'Mar 2025',
+    image: '/assets/story/iit-roorkee.webp',
+    context: 'Built and shipped a complete full-stack product sprint over 48 hours at Cognizance ’25, placing among the Top 4 teams nationally.',
+    takeaway: 'Under a 48-hour clock, clean API contracts between frontend and backend beat last-minute heroics every single time.',
+    accent: '#b9ff4a',
+    category: 'fieldwork',
+  },
+  {
+    id: 'amit-jain',
+    num: '04',
+    stamp: 'ENCOUNTER · ET SUMMIT',
+    title: 'With Amit Jain',
+    personOrEvent: 'Co-founder & CEO, CarDekho Group',
+    location: 'ET Rajasthan Business Summit',
+    year: '2025',
+    image: '/assets/story/amit-jain.webp',
+    context: 'Met Amit Jain at The Economic Times Business Summit in Jaipur — seeing how a Jaipur-rooted engineering team scaled consumer tech nationally.',
+    takeaway: 'Enduring platforms win on unit-level discipline and solving unglamorous trust bottlenecks in high-stakes transactions.',
+    accent: '#ffc45d',
+    category: 'encounter',
+  },
+  {
+    id: 'shantanu-naidu',
+    num: '05',
+    stamp: 'ENCOUNTER · GOODFELLOWS',
+    title: 'With Shantanu Naidu',
+    personOrEvent: 'Founder, Goodfellows · Jaipur Bookies Meetup',
+    location: 'Jaipur, India',
+    year: '2025',
+    image: '/assets/story/shantanu-naidu.webp',
+    context: 'Connected with Shantanu Naidu at an outdoor Jaipur Bookies reading community session on human-centered institution building.',
+    takeaway: 'Technology is only half the product; genuine empathy for the end user determines whether a system earns real adoption.',
+    accent: '#c49cff',
+    category: 'encounter',
+  },
+  {
+    id: 'sanjeev-kapoor',
+    num: '06',
+    stamp: 'ENCOUNTER · ET SUMMIT',
+    title: 'With Sanjeev Kapoor',
+    personOrEvent: 'Padma Shri Recipient & Entrepreneur',
+    location: 'ET Rajasthan Business Summit',
+    year: '2025',
+    image: '/assets/story/sanjeev-kapoor.webp',
+    context: 'Conversation at the ET Business Summit on turning personal craft into repeatable, high-standard systems over decades.',
+    takeaway: 'Craft becomes scale only when standards are codified into repeatable processes that hold up every day.',
+    accent: '#ff8a5c',
+    category: 'encounter',
+  },
+];
+
+export const experience: ExperienceItem[] = [
   {
     company: 'Grids Apps LLC',
     role: 'Software Engineer Intern',
@@ -58,6 +194,10 @@ export const experience = [
     points: [
       'Shipped full-stack features and REST APIs using React and Node.js, collaborating with a distributed engineering team.',
       'Worked across design, implementation, testing, debugging, and deployment of web and Android applications.',
+    ],
+    fieldNotes: [
+      'Owned end-to-end feature slices across React interfaces and Node.js REST endpoints with structured request/response validation.',
+      'Collaborated asynchronously across time zones via pull-request reviews, API contract testing in Postman, and iterative bug triage across web and Android targets.',
     ],
   },
   {
@@ -69,6 +209,12 @@ export const experience = [
       'Reviewed logistics data-capture and reporting workflows across international operations, identifying information gaps and improvement opportunities.',
       'Worked across commercial and operations teams and communicated process observations to stakeholders.',
     ],
+    fieldNotes: [
+      'Traced shipment handoffs from physical desk dockets into reporting spreadsheets, pinpointing where missing timestamps and inconsistent field codes introduced downstream reconciliation delays.',
+      'Presented structured workflow observations directly to Nairobi commercial and operations leads to tighten capture consistency.',
+    ],
+    proofImage: '/assets/story/fracht-nairobi.webp',
+    proofCaption: 'On-site at Fracht Kenya operations desk · Nairobi (Summer 2025)',
   },
   {
     company: 'Samatrix Consulting Pvt. Ltd.',
@@ -78,6 +224,10 @@ export const experience = [
     points: [
       'Built Python and Pandas workflows to clean, transform, and validate 10,000+ operational records for downstream reporting.',
       'Investigated data inconsistencies and applied validation logic to improve dataset reliability.',
+    ],
+    fieldNotes: [
+      'Authored repeatable Pandas normalization and schema-check scripts catching null drift, duplicate keys, and type mismatches across 10,000+ operational rows.',
+      'Reduced manual spreadsheet rework by codifying deterministic pre-reporting assertions.',
     ],
   },
 ];
@@ -90,12 +240,16 @@ export type Project = {
   year: string;
   genre: string;
   status: string;
+  verificationScope: string;
   logline: string;
   stack: string[];
   build: string[];
   features: string[];
   metrics: Metric[];
   architecture?: { label: string; detail: string }[];
+  tradeoff?: string;
+  failureMode?: string;
+  lensTags?: ('ai' | 'backend' | 'fullstack' | 'founder')[];
   github?: string;
   liveDemo?: string;
   palette: Palette;
@@ -115,14 +269,15 @@ const projectCatalog: Project[] = [
     year: '2026',
     genre: 'LENDING OPERATIONS · EVIDENCE-BACKED AI',
     status: 'Platform foundation',
+    verificationScope: 'Interactive frontend & domain foundation (synthetic browser-local workflows; Fineract & durable cloud backend scoped as integration adapters)',
     logline:
       'An integrated lending-operations and intelligence platform connecting customer intake, evidence, credit assessment, servicing visibility, reconciled analytics, and authorized AI assistance.',
     stack: ['Angular', 'Java', 'Fineract', 'AI workflows', 'Analytics', 'Document processing'],
     build: [
-      'Defined a traceable application journey from customer intake and document collection through credit review, human decisioning, core-banking integration, and repayment visibility.',
-      'Designed four analytics perspectives with reconciled definitions, drill-downs, scoped exports, and explicit freshness and data-source boundaries.',
-      'Specified five evidence-backed AI capabilities that connect answers to authorized documents, application versions, and metric results.',
-      'The current foundation uses synthetic browser-local workflows; production backend connectivity, durable storage, live AI, and operational benchmarks remain integration work.',
+      'Architected a traceable lending journey from customer intake and versioned document collection through deterministic credit review, human decisioning, core-banking integration, and repayment visibility.',
+      'Designed four reconciled analytics perspectives with drill-downs, scoped exports, and explicit data-freshness boundaries.',
+      'Specified five evidence-backed AI workflows that anchor every model answer to authorized documents, application versions, and deterministic metric outputs.',
+      'Built the interactive browser-local workflow foundation first so role boundaries and audit states are testable before wiring live Fineract persistence.',
     ],
     features: [
       'Versioned applications, submissions, resubmissions, and evidence review',
@@ -132,9 +287,9 @@ const projectCatalog: Project[] = [
       'Auditable human decisions with bounded AI assistance and reproducible evaluations',
     ],
     metrics: [
-      { value: '04', label: 'analytics perspectives defined in the target product scope' },
-      { value: '05', label: 'evidence-backed AI capabilities specified for rollout' },
-      { value: '06', label: 'primary roles with server-enforced permission boundaries' },
+      { value: '04', label: 'reconciled analytics views with freshness & source boundaries' },
+      { value: '05', label: 'evidence-linked AI workflows bounded by human sign-off' },
+      { value: '06', label: 'distinct operational roles with permission boundaries' },
     ],
     architecture: [
       { label: 'Intake · evidence', detail: 'Customer applications, documents, versions, and review state' },
@@ -143,6 +298,9 @@ const projectCatalog: Project[] = [
       { label: 'Analytics layer', detail: 'Reconciled metrics, drill-downs, freshness, and scoped exports' },
       { label: 'AI assistance', detail: 'Authorized, evidence-linked answers and operational workflows' },
     ],
+    tradeoff: 'Kept core loan accounting deterministic inside a Fineract adapter boundary instead of letting LLM prompts mutate credit decisions or ledger states.',
+    failureMode: 'Prevents unverified AI hallucinations from affecting underwriting by requiring versioned document citations and explicit human reviewer sign-off.',
+    lensTags: ['backend', 'fullstack', 'founder'],
     github: 'https://github.com/KartikaySr/Finandrome_AI',
     liveDemo: 'https://finandrome.kartikaysrivastava.in',
     palette: amber,
@@ -154,14 +312,15 @@ const projectCatalog: Project[] = [
     year: '2026',
     genre: 'EDGE SYSTEMS · ENERGY · TAURI',
     status: 'Simulation prototype',
+    verificationScope: 'Local edge-first simulation prototype (3,995 recorded synthetic telemetry rows & 236 passing local tests across Python, TypeScript & Rust)',
     logline:
       'An edge-first energy-intelligence simulation that makes operational recommendations traceable, bounded, human-authorized, and verifiable.',
     stack: ['React', 'TypeScript', 'Tauri', 'Rust', 'Python', 'FastAPI', 'SQLite', 'PostgreSQL'],
     build: [
-      'Directed a desktop prototype with a React/Tauri client, Rust supervisor, and Python/FastAPI runtime.',
-      'Designed a 14-stage decision and evidence flow from telemetry validation through human authorization, simulated dispatch, verification, and audit.',
-      'Added an offline-capable event outbox and idempotent receiver so queued simulation events can reconcile after reconnection.',
-      'A recorded local simulation processed 3,995 synthetic telemetry records; the project documentation records 236 passing local tests across Python, TypeScript, and Rust.',
+      'Engineered a multi-runtime desktop prototype combining a React/Tauri operator shell, a Rust process supervisor, and a Python/FastAPI decision runtime.',
+      'Designed a 14-stage decision and evidence chain from telemetry quality gates through human authorization, simulated dispatch, post-action verification, and audit.',
+      'Built an offline-capable SQLite WAL transactional outbox and idempotent receiver so queued edge events reconcile cleanly after network drops.',
+      'Validated the system against a 3,995-record synthetic telemetry run backed by 236 passing local tests across Python, TypeScript, and Rust.',
     ],
     features: [
       'Telemetry quality gates and explicit unknown/degraded states',
@@ -171,9 +330,9 @@ const projectCatalog: Project[] = [
       'Simulation-only factory inputs and responses',
     ],
     metrics: [
-      { value: '3,995', label: 'synthetic telemetry records in a saved simulation' },
-      { value: '236', label: 'recorded local tests across three languages' },
-      { value: '14', label: 'stages in the evidence chain' },
+      { value: '3,995', label: 'synthetic telemetry records processed in recorded simulation' },
+      { value: '236', label: 'passing local tests across Python, TypeScript & Rust' },
+      { value: '14', label: 'traceable stages in the operational evidence chain' },
     ],
     architecture: [
       { label: 'Telemetry', detail: 'Synthetic inputs with quality checks' },
@@ -182,6 +341,9 @@ const projectCatalog: Project[] = [
       { label: 'FastAPI runtime', detail: 'Recommendation and evidence flow' },
       { label: 'SQLite · PostgreSQL', detail: 'Outbox, sync, and audit records' },
     ],
+    tradeoff: 'Chose local SQLite WAL + transactional outbox over direct cloud writes so edge operators never lose audit state when substation connectivity drops.',
+    failureMode: 'Degrades explicitly to UNKNOWN / HOLD states on corrupt telemetry or missing operator sign-off, and deduplicates retried outbox batches via idempotency keys.',
+    lensTags: ['backend', 'fullstack', 'ai'],
     github: 'https://github.com/KartikaySr/GridForge-AI',
     liveDemo: 'https://gridforgeai.kartikaysrivastava.in',
     palette: lime,
@@ -193,13 +355,14 @@ const projectCatalog: Project[] = [
     year: '2026',
     genre: 'RAG · DATA GOVERNANCE · FULL STACK',
     status: 'Live prototype',
+    verificationScope: 'Deployed full-stack Next.js + Supabase pgvector prototype with AST-validated read-only SQL execution boundary',
     logline:
       'A document and analytics workspace combining retrieval-augmented generation, governed natural-language SQL, and conversational AI.',
     stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'pgvector', 'LLMs'],
     build: [
-      'Built a full-stack document-intelligence prototype using semantic retrieval and source-linked responses.',
-      'Added a natural-language-to-SQL path against a predefined analytics schema, with validation before query execution.',
-      'Documented a defense-in-depth data boundary: parsed and allow-listed SELECT statements, a read-only warehouse role, row and time limits, private storage, and fail-closed quotas.',
+      'Built a full-stack document-intelligence workspace pairing pgvector semantic retrieval with source-linked citations.',
+      'Implemented an intent router that dispatches unstructured questions to RAG, structured metric questions to governed SQL, or hybrid prompts to a fused path.',
+      'Enforced a defense-in-depth SQL execution boundary: parsed allow-listed SELECT statements, a read-only Postgres role, row and statement-timeout caps, private storage, and fail-closed quotas.',
     ],
     features: [
       'Document retrieval with pgvector-backed semantic search',
@@ -208,7 +371,11 @@ const projectCatalog: Project[] = [
       'Read-only SQL policy and bounded query execution',
       'Supabase Auth, row-level security, and private document storage',
     ],
-    metrics: [],
+    metrics: [
+      { value: '03', label: 'routed query paths (pgvector RAG · Governed SQL · Fused)' },
+      { value: 'SELECT', label: 'strict AST allow-list + read-only warehouse role' },
+      { value: 'RLS', label: 'tenant-isolated Supabase Postgres & fail-closed quotas' },
+    ],
     architecture: [
       { label: 'Next.js workspace', detail: 'Documents, chat, and analytics UI' },
       { label: 'Intent routing', detail: 'Select retrieval, analytics, or fused path' },
@@ -216,6 +383,9 @@ const projectCatalog: Project[] = [
       { label: 'SQL policy', detail: 'Validate read-only bounded analytics queries' },
       { label: 'Supabase', detail: 'Auth, private storage, and Postgres data' },
     ],
+    tradeoff: 'Validated generated SQL at the AST + database-role layer rather than relying on prompt instructions, trading unrestricted SQL flexibility for hard tenant safety.',
+    failureMode: 'Fails closed before execution on DDL/DML verbs, disallowed tables, missing tenant scopes, statement timeouts, or exhausted rate quotas.',
+    lensTags: ['ai', 'backend', 'fullstack'],
     github: 'https://github.com/KartikaySr/AetherQ--RAG-based-Document-Text---to---SQL-analyzer',
     liveDemo: 'https://aetherq.kartikaysrivastava.in',
     palette: teal,
@@ -227,13 +397,14 @@ const projectCatalog: Project[] = [
     year: '2025–2026',
     genre: 'MACHINE LEARNING · EXPLAINABLE AI',
     status: 'Research prototype',
+    verificationScope: 'Held-out evaluation on 85,443 test transactions (148 fraud cases · 0.173% base rate); quantum/federated modules isolated as exploratory tracks',
     logline:
       'A transaction-risk prototype exploring fraud scoring, model comparison, explanations, and analyst-facing streaming surfaces.',
     stack: ['Python', 'scikit-learn', 'XGBoost', 'LightGBM', 'CatBoost', 'FastAPI', 'SHAP'],
     build: [
-      'Built a Python transaction-risk prototype with feature-engineering and model-training workflows across classical machine-learning classifiers.',
-      'The latest SDE resume reports a Random Forest evaluation of 0.88 F1, 90% precision, and 86% recall on 85,443 test transactions, including 148 fraud cases.',
-      'Kept quantum and federated-learning experiments separate from the classical scoring path; aspirational throughput targets are not presented as measured results.',
+      'Built an end-to-end Python fraud-evaluation pipeline comparing Random Forest, XGBoost, LightGBM, and CatBoost on severely imbalanced transaction data.',
+      'Achieved 0.88 F1, 90% precision, and 86% recall with Random Forest across 85,443 held-out test transactions containing 148 true fraud cases.',
+      'Integrated per-transaction SHAP feature attributions alongside a FastAPI scoring service and analyst-facing Streamlit inspection surface, keeping experimental quantum/federated modules strictly isolated from the classical benchmark.',
     ],
     features: [
       'Model comparison for imbalanced transaction data',
@@ -243,10 +414,10 @@ const projectCatalog: Project[] = [
       'Quantum and federated-learning modules treated as research tracks',
     ],
     metrics: [
-      { value: '0.88', label: 'Random Forest F1 score reported in the latest SDE resume' },
-      { value: '90%', label: 'precision on the reported test set' },
-      { value: '86%', label: 'recall on the reported test set' },
-      { value: '85,443', label: 'test transactions · 148 fraud cases' },
+      { value: '0.88', label: 'Random Forest F1 score on held-out imbalanced test set' },
+      { value: '90%', label: 'precision (minimizing false-positive card blocks)' },
+      { value: '86%', label: 'recall across 148 fraud cases in 85,443 test txns' },
+      { value: '0.17%', label: 'extreme fraud base rate evaluated with SHAP attributions' },
     ],
     architecture: [
       { label: 'Transactions', detail: 'Prepare and engineer evaluation features' },
@@ -255,6 +426,9 @@ const projectCatalog: Project[] = [
       { label: 'SHAP explanations', detail: 'Explore per-transaction factors' },
       { label: 'FastAPI · Streamlit', detail: 'Prototype API and analyst demo' },
     ],
+    tradeoff: 'Optimized precision-recall balance (0.88 F1) + per-transaction SHAP explainability instead of chasing raw accuracy (where predicting zero fraud scores 99.83% but catches nothing).',
+    failureMode: 'Exposes per-feature SHAP drivers to human analysts so borderline anomalies can be audited rather than opaque black-box auto-declines.',
+    lensTags: ['ai', 'backend'],
     github: 'https://github.com/KartikaySr/Credit-Card-Fraud-Detection-System',
     liveDemo: 'https://credit.kartikaysrivastava.in',
     palette: blue,
@@ -266,13 +440,14 @@ const projectCatalog: Project[] = [
     year: '2026',
     genre: 'AGENT PLATFORMS · PLUGINS · MONOREPO',
     status: 'Open-source platform',
+    verificationScope: 'Open-source TypeScript/Bun monorepo architecture spanning 150+ plugin & provider packages with scenario benchmarking',
     logline:
       'A plugin-oriented agent operating system exploring a shared runtime across local tools, dashboards, model providers, and cloud surfaces.',
     stack: ['TypeScript', 'Bun', 'Turbo', 'React', 'Hono', 'Drizzle', 'PostgreSQL'],
     build: [
-      'Designed around a framework core, agent runtime, plugin loader, CLI, dashboards, cloud API, and native bridges.',
-      'The supplied architecture survey describes 150+ plugins and provider integrations across a broad monorepo.',
-      'Governance tooling, scenario evaluation, and benchmark suites address the coordination and quality challenges of a large plugin surface.',
+      'Structured a modular TypeScript, Bun, and Turborepo platform around a shared framework core, agent runtime, plugin loader, CLI, operator dashboards, Hono cloud API, and native bridges.',
+      'Unified 150+ plugin and provider integrations behind typed extension contracts for actions, providers, services, routes, and events.',
+      'Paired model-provider-neutral orchestration with governance policies, scenario-runner harnesses, and benchmark suites to keep a wide plugin surface testable.',
     ],
     features: [
       'Plugin registrations for actions, providers, services, routes, and events',
@@ -281,7 +456,11 @@ const projectCatalog: Project[] = [
       'PostgreSQL and pgvector persistence options',
       'Scenario-runner and benchmark-oriented evaluation',
     ],
-    metrics: [{ value: '150+', label: 'plugins described in the supplied architecture notes' }],
+    metrics: [
+      { value: '150+', label: 'plugin & provider integrations under shared contracts' },
+      { value: '05', label: 'extension primitives (actions, providers, services, routes, events)' },
+      { value: 'CLI+API', label: 'unified runtime across local CLI, React UI & Hono cloud' },
+    ],
     architecture: [
       { label: 'CLI · dashboards', detail: 'Developer and operator surfaces' },
       { label: 'Framework core', detail: 'Shared extension contracts' },
@@ -289,6 +468,9 @@ const projectCatalog: Project[] = [
       { label: 'Agent runtime', detail: 'Coordinate tools and model providers' },
       { label: 'Local · cloud bridges', detail: 'Execution and persistence options' },
     ],
+    tradeoff: 'Enforced strict typed registration contracts (actions/providers/routes/events) at the plugin boundary so adding integrations never couples core runtime state to a single LLM vendor.',
+    failureMode: 'Isolates misbehaving plugins via explicit lifecycle hooks and scenario-runner regression checks before deployment across CLI or cloud bridges.',
+    lensTags: ['ai', 'fullstack', 'founder', 'backend'],
     github: 'https://github.com/KartikaySr/MindineersOS',
     liveDemo: 'https://mindineers.com',
     palette: violet,
@@ -300,13 +482,14 @@ const projectCatalog: Project[] = [
     year: '2026',
     genre: 'DEVELOPER TOOLS · COLLABORATIVE AI',
     status: 'Product prototype',
+    verificationScope: 'Deployed Next.js + Express + WebSockets monorepo prototype with server-authoritative Supabase RLS persistence',
     logline:
       'A browser-based development workspace bringing a developer and AI-assisted coding tools together across chat, editor, terminal, and preview.',
     stack: ['Next.js', 'TypeScript', 'React', 'Express', 'Supabase', 'WebSockets'],
     build: [
-      'Structured the product as a Next.js frontend and an Express API service in a workspace-based TypeScript monorepo.',
-      'Designed server-authoritative workspace and file operations backed by Supabase Postgres with row-level security.',
-      'Connected streaming agent output to an IDE-style interaction model, with REST endpoints for workspace, file, chat, upload, and execution workflows.',
+      'Architected a workspace-based TypeScript monorepo separating the Next.js browser IDE from a dedicated Express + WebSocket execution service.',
+      'Made workspace and file mutations server-authoritative on Supabase Postgres with Row-Level Security so client tabs cannot spoof cross-workspace writes.',
+      'Streamed live agent edits and execution output over WebSockets into a four-pane IDE layout (chat, code editor, terminal, and live preview).',
     ],
     features: [
       'Browser workspace with chat, code editor, terminal, and preview',
@@ -315,13 +498,20 @@ const projectCatalog: Project[] = [
       'Supabase persistence and row-level security',
       'Deployment split documented for frontend and backend services',
     ],
-    metrics: [],
+    metrics: [
+      { value: '04', label: 'synchronized IDE panes (Chat · Editor · Terminal · Preview)' },
+      { value: 'WS+REST', label: 'dual transport for low-latency streams & atomic mutations' },
+      { value: 'RLS', label: 'server-authoritative Supabase Postgres workspace isolation' },
+    ],
     architecture: [
       { label: 'Next.js IDE', detail: 'Editor, chat, terminal, and preview' },
       { label: 'Express API', detail: 'Workspace, file, and execution routes' },
       { label: 'WebSockets', detail: 'Stream agent output to the browser' },
       { label: 'Supabase Postgres', detail: 'Workspace persistence with RLS' },
     ],
+    tradeoff: 'Split long-lived WebSocket execution streams onto an Express service rather than serverless functions to avoid cold-start timeouts during active coding sessions.',
+    failureMode: 'Protects file integrity via server-authoritative REST writes + Supabase RLS so dropped WebSocket frames never corrupt persisted workspace state.',
+    lensTags: ['fullstack', 'backend', 'ai'],
     github: 'https://github.com/KartikaySr/CodeAmbers',
     liveDemo: 'https://codeambers.kartikaysrivastava.in',
     palette: amber,

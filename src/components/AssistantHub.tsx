@@ -309,6 +309,16 @@ export default function AssistantHub({
                       {targets[target]}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      window.location.assign(`${window.location.pathname}?mode=river`);
+                    }}
+                    className="min-h-9 shrink-0 rounded-full border border-accent/35 bg-accent/10 px-3 text-[11px] font-semibold text-accent transition hover:bg-accent/20"
+                  >
+                    ▶ 3D River View
+                  </button>
                 </div>
                 <form onSubmit={sendMessage} className="flex items-end gap-2">
                   <label className="sr-only" htmlFor="portfolio-ai-question">Ask Mandy about the portfolio</label>

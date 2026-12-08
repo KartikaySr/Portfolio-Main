@@ -6,4 +6,4 @@ dist
 .env*
 !.env.example
 /Portfolio_Main_Zip/
-/sushmita-the-series.zip
+/*.zip

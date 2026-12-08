@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { profile, projects, type Project } from '../data/portfolio';
 import { useDesktop, useReducedMotionPref } from '../hooks/useMedia';
+import { readVipContext, sortProjectsForVisitor } from '../hooks/visitorPersonalization';
 import { EASE, RevealText } from './fx';
 import ProjectCard from './ProjectCard';
 
@@ -12,7 +13,12 @@ import ProjectCard from './ProjectCard';
 export default function Originals({ onOpen }: { onOpen: (p: Project) => void }) {
   const desktop = useDesktop();
   const reduced = useReducedMotionPref();
-  return desktop && !reduced ? <PinnedOriginals onOpen={onOpen} /> : <RailOriginals onOpen={onOpen} />;
+  const ordered = useMemo(() => sortProjectsForVisitor(projects, readVipContext()), []);
+  return desktop && !reduced ? (
+    <PinnedOriginals list={ordered} onOpen={onOpen} />
+  ) : (
+    <RailOriginals list={ordered} onOpen={onOpen} />
+  );
 }
 
 function Intro() {
@@ -23,7 +29,7 @@ function Intro() {
       </p>
       <RevealText as="h2" text="CASE STUDIES" className="font-display text-[clamp(3.5rem,9vw,8rem)] leading-[0.85] text-bone" />
       <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-mist">
-        Five systems across applied AI, developer tools, data, and edge software. Open a case study for the architecture, contribution, and evidence.
+        Six systems across applied AI, developer tools, data governance, and edge software. Open any case study for live interactive guardrails, architecture trade-offs, and evidence.
       </p>
       <p className="mt-6 hidden text-xs tracking-[0.24em] text-smoke lg:block">SCROLL TO BROWSE →</p>
     </div>
@@ -46,7 +52,7 @@ function Outro() {
   );
 }
 
-function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
+function PinnedOriginals({ list, onOpen }: { list: Project[]; onOpen: (p: Project) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [dist, setDist] = useState(0);
@@ -80,7 +86,7 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_50%,var(--accent-glow),transparent_70%)]" />
         <motion.div ref={track} style={{ x }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
           <Intro />
-          {projects.map((p, i) => (
+          {list.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} onOpen={() => onOpen(p)} />
           ))}
           <Outro />
@@ -96,7 +102,7 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
   );
 }
 
-function RailOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
+function RailOriginals({ list, onOpen }: { list: Project[]; onOpen: (p: Project) => void }) {
   return (
     <div className="py-6">
       <div className="gutter mb-6">
@@ -109,7 +115,7 @@ function RailOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
         viewport={{ once: true }}
         transition={{ duration: 0.9, ease: EASE }}
       >
-        {projects.map((p, i) => (
+        {list.map((p, i) => (
           <ProjectCard key={p.id} project={p} index={i} onOpen={() => onOpen(p)} />
         ))}
         <Outro />
