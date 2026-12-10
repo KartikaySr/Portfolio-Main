@@ -43,7 +43,12 @@ export const LENS_META: Record<
 export function readVipContext(): VipContext {
   try {
     const qs = new URLSearchParams(window.location.search);
-    const rawFor = (qs.get('for') || qs.get('team') || '').trim().slice(0, 44);
+    // Strip control chars, bidi overrides (Trojan Source / spoofing), and HTML angle brackets
+    const rawFor = (qs.get('for') || qs.get('team') || '')
+      .replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069<>`"';\\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 44);
     const rawLens = (qs.get('lens') || qs.get('focus') || '').trim().toLowerCase();
     const lens: VisitorLens | null =
       rawLens === 'ai' || rawLens === 'ml'

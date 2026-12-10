@@ -51,7 +51,7 @@ export default function Achievements() {
                   <a
                     href={a.link}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     data-cursor="link"
                     className="relative mt-auto inline-flex min-h-10 items-center gap-1 pt-5 text-xs font-semibold tracking-wide text-bone underline decoration-[#d9b46a]/60 underline-offset-4 hover:decoration-[#d9b46a]"
                   >
@@ -76,7 +76,7 @@ export default function Achievements() {
           <p className="text-xs text-smoke">{issuers.join(' · ')}</p>
         </div>
         <div className="gutter">
-          <a href={profile.links.credentials} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-md border border-white/20 px-4 text-xs font-semibold text-bone transition hover:border-accent-2 hover:text-accent-2">
+          <a href={profile.links.credentials} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-md border border-white/20 px-4 text-xs font-semibold text-bone transition hover:border-accent-2 hover:text-accent-2">
             Browse credential folder ↗
           </a>
         </div>
@@ -101,7 +101,7 @@ export default function Achievements() {
                   <a
                     href={c.link ?? c.image}
                     target="_blank"
-                    rel={c.link ? 'noreferrer' : undefined}
+                    rel="noopener noreferrer"
                     className="mt-3 inline-flex min-h-10 items-center text-xs font-semibold text-accent-2 underline decoration-accent-2/40 underline-offset-4 hover:decoration-accent-2"
                   >
                     View credential ↗

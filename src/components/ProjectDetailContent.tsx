@@ -93,8 +93,8 @@ export default function ProjectDetailContent({ project }: { project: Project }) 
       )}
 
       <div className="project-detail-links">
-        {project.github && <a href={project.github} target="_blank" rel="noreferrer">Source on GitHub ↗</a>}
-        {project.liveDemo && <a href={project.liveDemo} target="_blank" rel="noreferrer">Open live demo ↗</a>}
+        {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>}
+        {project.liveDemo && <a href={project.liveDemo} target="_blank" rel="noopener noreferrer">Open live demo ↗</a>}
       </div>
     </div>
   );

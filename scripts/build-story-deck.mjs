@@ -479,12 +479,13 @@ replaceExact(
 );
 replaceExact(
   'S==="f"||S==="F"?document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Playing by itself":"Manual")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound off":"Sound on")):S==="n"||S==="N"?d():S==="p"||S==="P"?v():S==="o"||S==="O"?p():S==="?"||S==="h"||S==="H"?x():S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(s&&p(),a&&x())',
-  'S==="f"||S==="F"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"f"},"*"):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Video playback on":"Manual control")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound muted":"Sound active")):S==="n"||S==="N"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"n"},"*"):d()):S==="p"||S==="P"?v():S==="o"||S==="O"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"o"},"*"):p()):S==="e"||S==="E"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"e"},"*")):S==="r"||S==="R"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"r"},"*")):S==="?"||S==="h"||S==="H"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"?"},"*"):x()):S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"Escape"},"*"),s&&p(),a&&x())',
+  'S==="f"||S==="F"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"f"},window.location.origin):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})):S==="a"||S==="A"?(i.setAuto(!i.auto),u(i.auto?"Video playback on":"Manual control")):S==="m"||S==="M"?(i.mute(),u(i.muted?"Sound muted":"Sound active")):S==="n"||S==="N"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"n"},window.location.origin):d()):S==="p"||S==="P"?v():S==="o"||S==="O"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"o"},window.location.origin):p()):S==="e"||S==="E"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"e"},window.location.origin)):S==="r"||S==="R"?(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"r"},window.location.origin)):S==="?"||S==="h"||S==="H"?(window.parent!==window?window.parent.postMessage({type:"story-pro:shortcut",key:"?"},window.location.origin):x()):S==="."||S==="b"||S==="B"?i.toggleBlack():S==="Escape"&&(window.parent!==window&&window.parent.postMessage({type:"story-pro:shortcut",key:"Escape"},window.location.origin),s&&p(),a&&x())',
   'embedded shortcut bridge'
 );
 
 const bridgeScript = `<script>
 (function(){
+  var SAFE_ORIGIN = window.location.origin;
   window.__riverMode = 'ppt';
   window.__execCut = false;
   var EXEC_SCENES = [0, 1, 4, 5, 12];
@@ -537,7 +538,7 @@ const bridgeScript = `<script>
         mode: window.__riverMode || 'ppt',
         execCut: !!window.__execCut,
         progress: computeProgress(d)
-      }, '*');
+      }, SAFE_ORIGIN);
     } catch (e) {}
   }
 
@@ -569,7 +570,7 @@ const bridgeScript = `<script>
       });
       d.on('mute', emitState);
       emitState();
-      window.parent.postMessage({ type: 'story-pro:ready' }, '*');
+      window.parent.postMessage({ type: 'story-pro:ready' }, SAFE_ORIGIN);
     }
   }, 80);
 
@@ -591,7 +592,7 @@ const bridgeScript = `<script>
         type: 'story-pro:activity',
         mx: Math.round(nx * 100) / 100,
         my: Math.round(ny * 100) / 100
-      }, '*');
+      }, SAFE_ORIGIN);
     }
   }, { passive: true });
 
@@ -617,6 +618,7 @@ const bridgeScript = `<script>
   }, { passive: false });
 
   window.addEventListener('message', function(ev) {
+    if (ev.origin !== SAFE_ORIGIN || ev.source !== window.parent) return;
     var msg = ev && ev.data;
     var d = window.__deck;
     if (!msg || msg.type !== 'story-pro:cmd' || !d) return;

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import { sectionMeta, viewerProfiles, type ProfileId, type SectionId } from '../data/portfolio';
 import { useSmoothScroll } from '../hooks/smoothScroll';
 import { SeriesMark } from './Poster';
@@ -91,7 +91,8 @@ export default function Navbar({
   onSwitch: (id: ProfileId) => void;
   onOpenModes: () => void;
 }) {
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 32, restDelta: 0.001 });
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -110,6 +111,13 @@ export default function Navbar({
     if (theme === 'light') root.classList.add('theme-light');
     else if (theme === 'pikachu') root.classList.add('theme-pikachu');
     else if (theme === 'electric') root.classList.add('theme-electric');
+
+    // Sync mobile Safari/Chrome browser chrome color seamlessly with active theme
+    const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.content =
+        theme === 'light' ? '#f6f5ef' : theme === 'pikachu' ? '#090803' : theme === 'electric' ? '#080704' : '#07070a';
+    }
     return () => {
       root.classList.remove('theme-light', 'theme-pikachu', 'theme-electric');
     };
@@ -150,15 +158,26 @@ export default function Navbar({
   }, [order]);
 
   useEffect(() => {
-    if (!menu && !themeMenu) return;
+    if (!menu && !themeMenu && !mobileNav) return;
     const close = (e: PointerEvent) => {
       const target = e.target as Node;
       if (menu && !menuRef.current?.contains(target)) setMenu(false);
       if (themeMenu && !themeMenuRef.current?.contains(target)) setThemeMenu(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenu(false);
+        setThemeMenu(false);
+        setMobileNav(false);
+      }
+    };
     window.addEventListener('pointerdown', close);
-    return () => window.removeEventListener('pointerdown', close);
-  }, [menu, themeMenu]);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menu, themeMenu, mobileNav]);
 
   const go = (id: string) => {
     setMobileNav(false);
@@ -184,6 +203,11 @@ export default function Navbar({
       animate={{ y: hidden ? '-100%' : '0%' }}
       transition={{ duration: 0.45, ease: EASE }}
     >
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-accent/90"
+        style={{ scaleX: smoothProgress }}
+      />
       <div
         className={`gutter flex h-16 items-center gap-3 transition-[background,backdrop-filter,border-color] duration-500 md:h-[72px] ${
           solid || mobileNav

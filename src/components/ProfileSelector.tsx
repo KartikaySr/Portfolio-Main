@@ -114,6 +114,12 @@ export default function ProfileSelector({
           <button
             type="button"
             onClick={onRiver}
+            onMouseEnter={() => {
+              import('./StoryProMode').catch(() => {});
+            }}
+            onFocus={() => {
+              import('./StoryProMode').catch(() => {});
+            }}
             data-cursor="play"
             className="group flex flex-col items-center gap-3 text-center"
           >

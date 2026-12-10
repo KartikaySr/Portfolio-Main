@@ -10,7 +10,7 @@ const SPECS = [
     points: [
       '13 procedural Three.js / WebGL2 worlds connected by 10 custom GLSL shader transitions — including shadow-mapped 3D origami paper creases, fiber-accurate paper tearing, and portal warps.',
       'Signed-distance-field (SDF) glyph rasterization for resolution-independent kinetic typography alongside a zero-sample procedural WebAudio synthesizer.',
-      'Bidirectional postMessage state bridge synchronizing React HUD controls across PPT, continuous Cinema Video (full 13-chapter + 60s Executive Cut), and 1.85× spatial Cursor Orbit modes.',
+      'Bidirectional same-origin postMessage state bridge synchronizing React HUD controls across PPT, continuous Cinema Video (full 13-chapter + 60s Executive Cut), and 1.85× spatial Cursor Orbit modes.',
     ],
   },
   {
@@ -26,15 +26,15 @@ const SPECS = [
     title: 'Deterministic Client-Side Guardrail & Outbox Simulators',
     points: [
       'Zero-latency state machines inside every Case Study allow technical visitors to test AST SQL policy blocks (AetherQ), offline SQLite WAL outbox reconciliation (GridForge-AI), and 0.17% base-rate SHAP attributions (Nexus).',
-      '3D CSS perspective origami hinges unfold precision-cropped WebP fieldwork and encounter frames (334 KB combined across all 6 assets).',
+      '3D CSS perspective origami hinges unfold precision-cropped WebP fieldwork and encounter frames (437 KB combined across all 8 assets).',
     ],
   },
   {
-    kicker: '04 · Zero-Bloat Frontend Craft',
-    title: '4 Theme Engines, Lazy Code-Splitting & Local-Only Privacy',
+    kicker: '04 · Security & Defense-in-Depth',
+    title: 'Strict CSP, Same-Origin Bridges & Prompt-Injection Isolation',
     points: [
-      '4 zero-flicker CSS custom-property theme systems (Midnight Lime, Light Mode, Pikachu Gold, Electric Amber) with scoped .dark-canvas preservation for key-art posters.',
-      'On-demand lazy chunks for heavy overlays (PDF viewer, Intro Reel, Project Modal) and 100% local browser continuity with zero third-party tracking cookies.',
+      'Edge HTTP hardening via Vercel headers: Content-Security-Policy (no unsafe-eval), HSTS preload, X-Frame-Options SAMEORIGIN, COOP/CORP, and RFC 9116 security.txt.',
+      'Server-side rate limiting, Fetch-Metadata same-origin checks, server-pinned assistant knowledge (preventing system-prompt injection), PDF/JPEG magic-byte checks, and zero third-party tracking cookies.',
     ],
   },
 ];
@@ -78,7 +78,7 @@ export default function EngineeringColophon({ onClose }: { onClose: () => void }
               How This Portfolio Is Engineered
             </h2>
             <p className="mt-1 text-xs text-[#9ba5b7] sm:text-sm">
-              Built as a verifiable systems &amp; graphics artifact — React 19, TypeScript, Vite, WebGL2 GLSL, Framer Motion &amp; Tailwind CSS.
+              Built as a verifiable systems, graphics &amp; security artifact — React 18, TypeScript, Vite, WebGL2 GLSL, Framer Motion &amp; Tailwind CSS.
             </p>
           </div>
           <button

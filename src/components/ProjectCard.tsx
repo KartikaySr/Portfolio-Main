@@ -76,7 +76,7 @@ export default function ProjectCard({ project, index, onOpen }: { project: Proje
                 <a
                   href={project.github}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   data-cursor="link"
                   onClick={(e) => e.stopPropagation()}
                   className="flex min-h-11 items-center gap-2 rounded-md border border-white/25 bg-black/30 px-4 text-sm font-semibold text-bone backdrop-blur transition hover:border-bone"
@@ -88,7 +88,7 @@ export default function ProjectCard({ project, index, onOpen }: { project: Proje
                 <a
                   href={project.liveDemo}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   data-cursor="link"
                   onClick={(e) => e.stopPropagation()}
                   className="flex min-h-11 items-center gap-2 rounded-md border border-accent/50 bg-accent/10 px-4 text-sm font-semibold text-bone backdrop-blur transition hover:border-accent hover:bg-accent/20"

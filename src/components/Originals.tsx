@@ -41,7 +41,7 @@ function Outro() {
     <a
       href={profile.links.github}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       data-cursor="link"
       className="group flex aspect-[3/4] w-[70vw] shrink-0 snap-start flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-white/15 text-center transition hover:border-accent-2/60 sm:w-[44vw] lg:aspect-auto lg:h-[66vh] lg:w-[24vw]"
     >

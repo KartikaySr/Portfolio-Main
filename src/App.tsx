@@ -21,16 +21,17 @@ import AssistantHub from './components/AssistantHub';
 import CommandPalette from './components/CommandPalette';
 import VipBanner from './components/VipBanner';
 import { EASE } from './components/fx';
-import StoryProMode from './components/StoryProMode';
 import { readVipContext } from './hooks/visitorPersonalization';
 
-// Overlays are only needed on demand — split them out of the first load.
+// Heavy modes & overlays load on demand so initial paint stays instantaneous.
 const PlayIntro = lazy(() => import('./components/PlayIntro'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
 const EngineeringColophon = lazy(() => import('./components/EngineeringColophon'));
+const StoryProMode = lazy(() => import('./components/StoryProMode'));
 
 type Stage = 'opening' | 'profiles' | 'home';
+type AppMode = 'full' | 'swarm' | 'river';
 
 const STORAGE_KEY = 'kartikay-engineering-profile';
 
@@ -49,46 +50,112 @@ function readStoredProfile(): ProfileId | null {
   }
 }
 
-function buildModeUrl(targetMode?: 'swarm' | 'river') {
+function parseAppMode(): AppMode {
+  try {
+    const mode = new URLSearchParams(window.location.search).get('mode');
+    if (mode === 'swarm') return 'swarm';
+    if (mode === 'river' || mode === 'story-pro' || mode === 'story') return 'river';
+    return 'full';
+  } catch {
+    return 'full';
+  }
+}
+
+function buildModeUrl(targetMode?: 'swarm' | 'river', chapter?: string) {
   const qs = new URLSearchParams(window.location.search);
   qs.delete('chapter');
   if (targetMode) qs.set('mode', targetMode);
   else qs.delete('mode');
+  if (targetMode === 'river' && chapter) qs.set('chapter', chapter);
   const query = qs.toString();
   return query ? `${window.location.pathname}?${query}` : window.location.pathname;
 }
 
+function RiverLoadingFallback() {
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-4 bg-[#05070c] text-[#f4f1ec]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#38bdf8]/25 border-t-[#38bdf8]" />
+      <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#9cc2e6]">
+        Entering River View · 3D Engine
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
-  const mode = new URLSearchParams(window.location.search).get('mode');
-  if (mode === 'swarm') {
+  const [appMode, setAppMode] = useState<AppMode>(parseAppMode);
+  const [returnToSelector, setReturnToSelector] = useState(false);
+
+  // Sync browser Back/Forward seamlessly between Full Portfolio and River View
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseAppMode();
+      if (next === 'swarm' || appMode === 'swarm') {
+        window.location.reload();
+        return;
+      }
+      setAppMode(next);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [appMode]);
+
+  const openRiverSeamless = useCallback((chapter?: string) => {
+    const nextUrl = buildModeUrl('river', chapter);
+    window.history.pushState({ mode: 'river' }, '', nextUrl);
+    setReturnToSelector(false);
+    setAppMode('river');
+  }, []);
+
+  const exitRiverToModes = useCallback(() => {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    window.history.pushState({ mode: 'full' }, '', buildModeUrl());
+    setReturnToSelector(true);
+    setAppMode('full');
+  }, []);
+
+  if (appMode === 'swarm') {
     return (
       <SmoothScrollProvider>
-        <Series swarmMode />
+        <Series swarmMode onEnterRiver={openRiverSeamless} />
       </SmoothScrollProvider>
     );
   }
-  if (mode === 'river' || mode === 'story-pro' || mode === 'story') {
-    return <StoryProMode onBack={() => {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* ignore */
-      }
-      window.history.replaceState({}, '', buildModeUrl());
-      window.location.reload();
-    }} />;
+
+  if (appMode === 'river') {
+    return (
+      <Suspense fallback={<RiverLoadingFallback />}>
+        <StoryProMode onBack={exitRiverToModes} />
+      </Suspense>
+    );
   }
 
   return (
     <SmoothScrollProvider>
-      <Series />
+      <Series initialStage={returnToSelector ? 'profiles' : undefined} onEnterRiver={openRiverSeamless} />
     </SmoothScrollProvider>
   );
 }
 
-function Series({ swarmMode = false }: { swarmMode?: boolean }) {
+function Series({
+  swarmMode = false,
+  initialStage,
+  onEnterRiver,
+}: {
+  swarmMode?: boolean;
+  initialStage?: Stage;
+  onEnterRiver: (chapter?: string) => void;
+}) {
   const stored = readStoredProfile();
-  const [stage, setStage] = useState<Stage>(swarmMode || stored ? 'home' : 'opening');
+  const [stage, setStage] = useState<Stage>(initialStage ?? (swarmMode || stored ? 'home' : 'opening'));
   const [profileId, setProfileId] = useState<ProfileId>(stored ?? 'portfolio');
   const [playing, setPlaying] = useState(false);
   const [project, setProject] = useState<Project | null>(null);
@@ -97,6 +164,10 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
   const [toast, setToast] = useState<string | null>(null);
   const [vip] = useState(() => readVipContext());
   const { scrollTo, lock, unlock } = useSmoothScroll();
+
+  useEffect(() => {
+    if (initialStage) setStage(initialStage);
+  }, [initialStage]);
 
   useEffect(() => {
     if (!swarmMode) return;
@@ -158,6 +229,12 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
 
   return (
     <LayoutGroup>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[220] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-ink focus:shadow-xl"
+      >
+        Skip to main content
+      </a>
       <div className="grain" aria-hidden />
       <CustomCursor />
 
@@ -171,14 +248,14 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
               window.location.assign(buildModeUrl('swarm'));
             }}
             onRiver={() => {
-              window.location.assign(buildModeUrl('river'));
+              onEnterRiver();
             }}
           />
         )}
       </AnimatePresence>
 
       {stage === 'home' && (
-        <motion.div initial={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EASE }}>
+        <motion.div initial={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.85, ease: EASE }}>
           <Navbar
             order={order}
             profileId={profileId}
@@ -198,7 +275,7 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
               setStage('profiles');
             }}
           />
-          <main>
+          <main id="main-content">
             <Hero key={`hero-${profileId}`} onPlay={() => setPlaying(true)} onResume={() => setResumeOpen(true)} profileId={profileId} />
             <ContinueWatching order={order} />
             {order.map((id) => (
@@ -228,13 +305,37 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
           onOpenProject={setProject}
           onOpenResume={() => setResumeOpen(true)}
           onOpenColophon={() => setColophonOpen(true)}
+          onOpenRiver={() => {
+            if (swarmMode) {
+              window.location.assign(buildModeUrl('river'));
+            } else {
+              onEnterRiver();
+            }
+          }}
           onToast={setToast}
         />
       )}
 
       <Suspense fallback={null}>
         <AnimatePresence>{playing && <PlayIntro key="intro" onClose={closeIntro} />}</AnimatePresence>
-        <AnimatePresence>{project && <ProjectModal key="project" project={project} onClose={closeProject} onSwitch={setProject} />}</AnimatePresence>
+        <AnimatePresence>
+          {project && (
+            <ProjectModal
+              key="project"
+              project={project}
+              onClose={closeProject}
+              onSwitch={setProject}
+              onWatchRiver={(chapter) => {
+                setProject(null);
+                if (swarmMode) {
+                  window.location.assign(buildModeUrl('river', chapter));
+                } else {
+                  onEnterRiver(chapter);
+                }
+              }}
+            />
+          )}
+        </AnimatePresence>
         <AnimatePresence>{resumeOpen && <ResumeModal key="resume" onClose={closeResume} />}</AnimatePresence>
         <AnimatePresence>{colophonOpen && <EngineeringColophon key="colophon" onClose={() => setColophonOpen(false)} />}</AnimatePresence>
       </Suspense>
@@ -243,6 +344,7 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
         {toast && (
           <motion.div
             role="status"
+            aria-live="polite"
             className="glass fixed bottom-6 left-1/2 z-[150] w-[min(92vw,420px)] -translate-x-1/2 rounded-xl px-5 py-3 text-center text-sm text-bone"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}

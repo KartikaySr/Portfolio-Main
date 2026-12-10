@@ -21,7 +21,17 @@ const PROJECT_RIVER_CHAPTER: Record<string, string> = {
   codeambers: 'loop',
 };
 
-export default function ProjectModal({ project, onClose, onSwitch }: { project: Project; onClose: () => void; onSwitch: (p: Project) => void }) {
+export default function ProjectModal({
+  project,
+  onClose,
+  onSwitch,
+  onWatchRiver,
+}: {
+  project: Project;
+  onClose: () => void;
+  onSwitch: (p: Project) => void;
+  onWatchRiver?: (chapter: string) => void;
+}) {
   useScrollLock(true);
   const scroller = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -130,7 +140,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                     <a
                       href={project.github}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       data-cursor="link"
                       className="flex min-h-12 items-center gap-2 rounded-md border border-white/25 px-6 text-[15px] font-semibold text-bone transition hover:border-bone hover:bg-white/10"
                     >
@@ -143,7 +153,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                     <a
                       href={project.liveDemo}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       data-cursor="link"
                       className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:opacity-90"
                     >
@@ -157,9 +167,14 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                       type="button"
                       data-cursor="play"
                       onClick={() => {
+                        const ch = PROJECT_RIVER_CHAPTER[project.id];
+                        if (onWatchRiver) {
+                          onWatchRiver(ch);
+                          return;
+                        }
                         const qs = new URLSearchParams(window.location.search);
                         qs.set('mode', 'river');
-                        qs.set('chapter', PROJECT_RIVER_CHAPTER[project.id]);
+                        qs.set('chapter', ch);
                         window.location.assign(`${window.location.pathname}?${qs.toString()}`);
                       }}
                       className="flex min-h-12 items-center gap-2 rounded-md border border-accent/45 bg-accent/12 px-5 text-[14px] font-semibold text-accent-2 transition hover:border-accent hover:bg-accent/20"

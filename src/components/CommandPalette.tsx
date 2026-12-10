@@ -28,12 +28,14 @@ export default function CommandPalette({
   onOpenProject,
   onOpenResume,
   onOpenColophon,
+  onOpenRiver,
   onToast,
 }: {
   onNavigate: (target: string) => void;
   onOpenProject: (project: Project) => void;
   onOpenResume: () => void;
   onOpenColophon: () => void;
+  onOpenRiver?: () => void;
   onToast?: (msg: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -113,7 +115,11 @@ export default function CommandPalette({
         keywords: 'river view 3d story video ppt cursor',
         action: () => {
           setOpen(false);
-          window.location.assign(`${window.location.pathname}?mode=river`);
+          if (onOpenRiver) {
+            onOpenRiver();
+          } else {
+            window.location.assign(`${window.location.pathname}?mode=river`);
+          }
         },
       },
       {
@@ -161,7 +167,7 @@ export default function CommandPalette({
         action: () => copyVipLink('Meta', 'fullstack', false),
       },
     ];
-  }, [onNavigate, onOpenColophon, onOpenProject, onOpenResume, onToast, query]);
+  }, [onNavigate, onOpenColophon, onOpenProject, onOpenResume, onOpenRiver, onToast, query]);
 
   const filtered = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);

@@ -251,7 +251,9 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
   const initialChapterRef = useRef<string | null>(
     (() => {
       try {
-        return new URLSearchParams(window.location.search).get('chapter');
+        const raw = new URLSearchParams(window.location.search).get('chapter');
+        if (!raw) return null;
+        return STORY_CHAPTERS.some((ch) => ch.id === raw) ? raw : null;
       } catch {
         return null;
       }
@@ -297,7 +299,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
   const sendDeckCommand = useCallback((cmd: string, extra: Record<string, unknown> = {}) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
-    win.postMessage({ type: 'story-pro:cmd', cmd, ...extra }, '*');
+    win.postMessage({ type: 'story-pro:cmd', cmd, ...extra }, window.location.origin);
   }, []);
 
   const focusStage = useCallback(() => {
@@ -358,6 +360,8 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (iframeRef.current?.contentWindow && event.source !== iframeRef.current.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 
@@ -520,15 +524,57 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       }`}
       onPointerMove={wakeChrome}
     >
-      {/* Full-window 60fps WebGL2 3D River View Engine (cache-busted for fresh 3D story frames) */}
+      {/* Full-window 60fps WebGL2 3D River View Engine (cache-busted & sandboxed same-origin) */}
       <iframe
         ref={iframeRef}
-        src="/the-last-boring-portfolio.html?quick&v=river4"
+        src="/the-last-boring-portfolio.html?quick&v=river5"
         title="Kartikay Srivastava — River View 3D Interactive Story"
         className="story-pro-stage-frame"
+        sandbox="allow-scripts allow-same-origin"
         allow="autoplay; fullscreen"
         onLoad={() => focusStage()}
       />
+
+      {/* Smooth loading veil so WebGL2 initializes without blank flashes */}
+      <div
+        aria-hidden={deckReady}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 45,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 14,
+          background: 'radial-gradient(circle at 50% 35%, #0c192a 0%, #05070c 72%)',
+          opacity: deckReady ? 0 : 1,
+          pointerEvents: deckReady ? 'none' : 'auto',
+          transition: 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
+        <div
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: '50%',
+            border: '2px solid rgba(56, 189, 248, 0.22)',
+            borderTopColor: '#38bdf8',
+            animation: 'spin 0.85s linear infinite',
+          }}
+        />
+        <span
+          style={{
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            fontSize: 11,
+            letterSpacing: '0.24em',
+            textTransform: 'uppercase',
+            color: '#9cc2e6',
+          }}
+        >
+          Initializing River View · 13 WebGL2 Worlds
+        </span>
+      </div>
 
       {/* Top Precision-Aligned 3-Zone Bar */}
       <header className="story-pro-topbar story-pro-chrome">
@@ -860,10 +906,10 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           <button type="button" className="story-pro-btn" onClick={() => setResumeOpen(true)}>
             ⤓ View SDE Résumé
           </button>
-          <a className="story-pro-btn" href={profile.links.github} target="_blank" rel="noreferrer">
+          <a className="story-pro-btn" href={profile.links.github} target="_blank" rel="noopener noreferrer">
             GitHub ↗
           </a>
-          <a className="story-pro-btn" href={profile.links.linkedin} target="_blank" rel="noreferrer">
+          <a className="story-pro-btn" href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
             LinkedIn ↗
           </a>
           <button
@@ -996,13 +1042,28 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             <div
               className="story-pro-video-scrubber"
               onClick={handleVideoScrub}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  sendDeckCommand('advance');
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  sendDeckCommand('back');
+                } else if (e.key === 'Home') {
+                  e.preventDefault();
+                  sendDeckCommand('jump', { target: STORY_CHAPTERS[0].id, beat: 0, keepAuto: deckState.auto });
+                } else if (e.key === 'End') {
+                  e.preventDefault();
+                  sendDeckCommand('jump', { target: STORY_CHAPTERS[STORY_CHAPTERS.length - 1].id, beat: 0, keepAuto: false });
+                }
+              }}
               role="slider"
               aria-label="Story video timeline"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={progressPercent}
               tabIndex={0}
-              title="Click anywhere along the river timeline to scrub"
+              title="Click or use arrow keys along the river timeline to scrub"
             >
               <div className="story-pro-video-track">
                 <div className="story-pro-video-fill" style={{ width: `${progressPercent}%` }} />
@@ -1644,7 +1705,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                       <a
                         href={profile.links.credentials}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="story-pro-btn"
                       >
                         Open Google Drive Credential Vault ↗
@@ -1662,7 +1723,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                               <a
                                 href={href}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 style={{
                                   display: 'inline-block',
                                   marginTop: 8,
@@ -1719,22 +1780,22 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                         <button type="button" className="story-pro-btn story-pro-btn-accent" onClick={copyEmail}>
                           {copiedEmail ? '✓ Email copied' : `✉ ${profile.email}`}
                         </button>
-                        <a className="story-pro-btn" href={profile.links.github} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.github} target="_blank" rel="noopener noreferrer">
                           GitHub ↗
                         </a>
-                        <a className="story-pro-btn" href={profile.links.linkedin} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
                           LinkedIn ↗
                         </a>
-                        <a className="story-pro-btn" href={profile.links.leetcode} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.leetcode} target="_blank" rel="noopener noreferrer">
                           LeetCode ↗
                         </a>
-                        <a className="story-pro-btn" href={profile.links.x} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.x} target="_blank" rel="noopener noreferrer">
                           X / Twitter ↗
                         </a>
-                        <a className="story-pro-btn" href={profile.links.youtube} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.youtube} target="_blank" rel="noopener noreferrer">
                           YouTube ↗
                         </a>
-                        <a className="story-pro-btn" href={profile.links.website} target="_blank" rel="noreferrer">
+                        <a className="story-pro-btn" href={profile.links.website} target="_blank" rel="noopener noreferrer">
                           kartikaysrivastava.in ↗
                         </a>
                       </div>

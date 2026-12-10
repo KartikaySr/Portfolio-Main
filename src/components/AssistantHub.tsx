@@ -1,14 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import {
-  achievements,
-  certifications,
-  education,
-  experience,
-  profile,
-  projects,
-  skillCategories,
-  storyFrames,
-} from '../data/portfolio';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { profile } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
 import Mandy3DAvatar from './Mandy3DAvatar';
 
@@ -68,6 +59,28 @@ async function readResponse(response: Response): Promise<unknown> {
     }
     throw new Error('The server returned an unreadable response. Please try again.');
   }
+}
+
+function resolveRiverChapter(message: string, navTarget: NavigationTarget): string {
+  const q = message.toLowerCase();
+  if (/gridforge|energy|rust|tauri|wal|outbox|tata/.test(q)) return 'dominoes';
+  if (/aetherq|rag|pgvector|sql/.test(q)) return 'aim';
+  if (/nexus|fraud|shap/.test(q)) return 'lamp';
+  if (/finandrome|lending|fineract|banking|shantanu/.test(q)) return 'futures';
+  if (/codeambers|ide|grids apps/.test(q)) return 'loop';
+  if (/mindineers|plugin|agent|os/.test(q)) return 'swarm';
+  const map: Record<NavigationTarget, string> = {
+    top: 'office',
+    about: 'office',
+    journey: 'boat',
+    originals: 'swarm',
+    picks: 'tower',
+    skills: 'selectall',
+    moments: 'calendar',
+    story: 'questions',
+    contact: 'questions',
+  };
+  return map[navTarget];
 }
 
 function buildLocalFallbackReply(message: string): AssistantResponse {
@@ -179,20 +192,6 @@ export default function AssistantHub({
   const wasOpen = useRef(false);
   useScrollLock(open);
 
-  const context = useMemo(() => {
-    return [
-      `${profile.displayName}: ${profile.role}. ${profile.intro} Location: ${profile.location}.`,
-      `Education: ${education.map((item) => `${item.degree} at ${item.school}, ${item.period}, ${item.score}`).join('; ')}`,
-      `Experience: ${experience.map((item) => `${item.role} at ${item.company} (${item.period}): ${item.points.join(' ')}`).join('\n')}`,
-      `Projects: ${projects.map((item) => `${item.title} (${item.year}; ${item.status}): ${item.logline} Stack: ${item.stack.join(', ')}`).join('\n')}`,
-      `Skills: ${skillCategories.map((group) => `${group.title}: ${group.skills.map((skill) => skill.name).join(', ')}`).join('; ')}`,
-      `Certifications: ${certifications.map((item) => `${item.name} — issued by ${item.issuer}${item.date ? ` (${item.date})` : ''}`).join('; ')}`,
-      `Recognition: ${achievements.map((item) => `${item.title} — ${item.org}: ${item.detail}`).join('; ')}`,
-      `Fieldwork & Encounters: ${storyFrames.map((f) => `${f.title} (${f.personOrEvent}, ${f.location}): ${f.takeaway}`).join('; ')}`,
-      `Navigation section IDs: ${Object.entries(targets).map(([id, label]) => `${label}=${id}`).join('; ')}`,
-    ].join('\n\n');
-  }, []);
-
   useEffect(() => {
     feed.current?.scrollTo({ top: feed.current.scrollHeight, behavior: 'smooth' });
   }, [messages, busy, view]);
@@ -249,7 +248,7 @@ export default function AssistantHub({
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, context }),
+        body: JSON.stringify({ message }),
       });
       const data = await readResponse(response);
       if (!response.ok) throw new Error(getError(data, 'The assistant could not answer. Please try again.'));
@@ -271,18 +270,7 @@ export default function AssistantHub({
         window.setTimeout(() => {
           setOpen(false);
           if (mode === 'river' && onJumpChapter) {
-            const map: Record<NavigationTarget, string> = {
-              top: 'office',
-              about: 'office',
-              journey: 'boat',
-              originals: 'swarm',
-              picks: 'tower',
-              skills: 'selectall',
-              moments: 'calendar',
-              story: 'questions',
-              contact: 'questions',
-            };
-            onJumpChapter(map[result.navigateTo!]);
+            onJumpChapter(resolveRiverChapter(message, result.navigateTo!));
           } else {
             onNavigate(result.navigateTo!);
           }
@@ -306,18 +294,7 @@ export default function AssistantHub({
         window.setTimeout(() => {
           setOpen(false);
           if (mode === 'river' && onJumpChapter) {
-            const map: Record<NavigationTarget, string> = {
-              top: 'office',
-              about: 'office',
-              journey: 'boat',
-              originals: 'swarm',
-              picks: 'tower',
-              skills: 'selectall',
-              moments: 'calendar',
-              story: 'questions',
-              contact: 'questions',
-            };
-            onJumpChapter(map[fallback.navigateTo!]);
+            onJumpChapter(resolveRiverChapter(message, fallback.navigateTo!));
           } else {
             onNavigate(fallback.navigateTo!);
           }
@@ -618,6 +595,20 @@ function ResumeAnalyzer() {
       return;
     }
 
+    // Verify authentic PDF magic header (%PDF-) before touching network or storage
+    const fileBytes = new Uint8Array(await file.arrayBuffer());
+    const isPdfSignature =
+      fileBytes.length >= 5 &&
+      fileBytes[0] === 0x25 &&
+      fileBytes[1] === 0x50 &&
+      fileBytes[2] === 0x44 &&
+      fileBytes[3] === 0x46 &&
+      fileBytes[4] === 0x2d;
+    if (!isPdfSignature) {
+      setError('This file does not appear to be a valid PDF document.');
+      return;
+    }
+
     setBusy(true);
     let pdf: import('pdfjs-dist').PDFDocumentProxy | undefined;
     let sessionToken = '';
@@ -625,7 +616,7 @@ function ResumeAnalyzer() {
       const pdfjs = await import('pdfjs-dist');
       const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      pdf = await pdfjs.getDocument({ data: fileBytes }).promise;
 
       const pages: string[] = [];
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {

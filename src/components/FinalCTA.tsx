@@ -87,7 +87,7 @@ export default function FinalCTA({ onReplay, onOpenColophon }: { onReplay: () =>
           ['YouTube', profile.links.youtube],
           ['Instagram', profile.links.instagram],
         ].map(([label, href]) => (
-          <a key={label} href={href} target="_blank" rel="noreferrer" className="transition hover:text-bone">
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="transition hover:text-bone">
             {label} ↗
           </a>
         ))}

@@ -47,7 +47,7 @@ export default function ResumeModal({ onClose }: { onClose: () => void }) {
         {small ? (
           <div data-lenis-prevent className="h-full overflow-y-auto">
             <ResumeSheet />
-            <a href={profile.resumePdf} target="_blank" rel="noreferrer" className="glass mt-4 flex min-h-12 items-center justify-center rounded-md text-sm font-semibold text-bone">
+            <a href={profile.resumePdf} target="_blank" rel="noopener noreferrer" className="glass mt-4 flex min-h-12 items-center justify-center rounded-md text-sm font-semibold text-bone">
               Open original PDF ↗
             </a>
           </div>
