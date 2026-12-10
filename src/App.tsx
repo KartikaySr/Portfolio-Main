@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { viewerProfiles, type ProfileId, type Project, type SectionId } from './data/portfolio';
+import { projects, viewerProfiles, type ProfileId, type Project, type SectionId } from './data/portfolio';
 import { SmoothScrollProvider, useSmoothScroll } from './hooks/smoothScroll';
 import CustomCursor from './components/CustomCursor';
 import OpeningSequence from './components/OpeningSequence';
@@ -28,6 +28,7 @@ const PlayIntro = lazy(() => import('./components/PlayIntro'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
 const EngineeringColophon = lazy(() => import('./components/EngineeringColophon'));
+const OrbitalFootprintModal = lazy(() => import('./components/OrbitalFootprintModal'));
 const StoryProMode = lazy(() => import('./components/StoryProMode'));
 
 type Stage = 'opening' | 'profiles' | 'home';
@@ -161,6 +162,7 @@ function Series({
   const [project, setProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [colophonOpen, setColophonOpen] = useState(false);
+  const [orbitalOpen, setOrbitalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [vip] = useState(() => readVipContext());
   const { scrollTo, lock, unlock } = useSmoothScroll();
@@ -216,10 +218,32 @@ function Series({
   const closeIntro = useCallback(() => setPlaying(false), []);
   const closeProject = useCallback(() => setProject(null), []);
   const closeResume = useCallback(() => setResumeOpen(false), []);
+  const openProjectById = useCallback((projectId: string) => {
+    const found = projects.find((p) => p.id === projectId);
+    if (found) setProject(found);
+  }, []);
+  const switchTheme = useCallback((theme: 'default' | 'light' | 'pikachu' | 'electric') => {
+    try {
+      window.localStorage.setItem('kartikay-color-theme', theme);
+    } catch {
+      /* ignore */
+    }
+    window.dispatchEvent(new CustomEvent('kartikay:theme-change', { detail: theme }));
+  }, []);
+  const openRiverChapter = useCallback(
+    (chapter?: string) => {
+      if (swarmMode) {
+        window.location.assign(buildModeUrl('river', chapter));
+      } else {
+        onEnterRiver(chapter);
+      }
+    },
+    [swarmMode, onEnterRiver],
+  );
 
   const sections: Record<SectionId, ReactNode> = {
     about: <About />,
-    journey: <Seasons />,
+    journey: <Seasons onOpenOrbitalMap={() => setOrbitalOpen(true)} />,
     originals: <Originals onOpen={setProject} />,
     picks: <TopPicks />,
     skills: <Skills />,
@@ -296,6 +320,10 @@ function Series({
         <AssistantHub
           onNavigate={(target) => scrollTo(`#${target}`)}
           onOpenResume={() => setResumeOpen(true)}
+          onOpenProject={openProjectById}
+          onOpenOrbitalMap={() => setOrbitalOpen(true)}
+          onLaunchRiver={openRiverChapter}
+          onSwitchTheme={switchTheme}
         />
       )}
 
@@ -305,13 +333,8 @@ function Series({
           onOpenProject={setProject}
           onOpenResume={() => setResumeOpen(true)}
           onOpenColophon={() => setColophonOpen(true)}
-          onOpenRiver={() => {
-            if (swarmMode) {
-              window.location.assign(buildModeUrl('river'));
-            } else {
-              onEnterRiver();
-            }
-          }}
+          onOpenOrbitalMap={() => setOrbitalOpen(true)}
+          onOpenRiver={() => openRiverChapter()}
           onToast={setToast}
         />
       )}
@@ -327,17 +350,26 @@ function Series({
               onSwitch={setProject}
               onWatchRiver={(chapter) => {
                 setProject(null);
-                if (swarmMode) {
-                  window.location.assign(buildModeUrl('river', chapter));
-                } else {
-                  onEnterRiver(chapter);
-                }
+                openRiverChapter(chapter);
               }}
             />
           )}
         </AnimatePresence>
         <AnimatePresence>{resumeOpen && <ResumeModal key="resume" onClose={closeResume} />}</AnimatePresence>
         <AnimatePresence>{colophonOpen && <EngineeringColophon key="colophon" onClose={() => setColophonOpen(false)} />}</AnimatePresence>
+        <AnimatePresence>
+          {orbitalOpen && (
+            <OrbitalFootprintModal
+              key="orbital"
+              onClose={() => setOrbitalOpen(false)}
+              onOpenProject={openProjectById}
+              onWatchRiver={(chapter) => {
+                setOrbitalOpen(false);
+                openRiverChapter(chapter);
+              }}
+            />
+          )}
+        </AnimatePresence>
       </Suspense>
 
       <AnimatePresence>

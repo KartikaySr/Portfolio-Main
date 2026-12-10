@@ -28,6 +28,7 @@ export default function CommandPalette({
   onOpenProject,
   onOpenResume,
   onOpenColophon,
+  onOpenOrbitalMap,
   onOpenRiver,
   onToast,
 }: {
@@ -35,6 +36,7 @@ export default function CommandPalette({
   onOpenProject: (project: Project) => void;
   onOpenResume: () => void;
   onOpenColophon: () => void;
+  onOpenOrbitalMap?: () => void;
   onOpenRiver?: () => void;
   onToast?: (msg: string) => void;
 }) {
@@ -132,6 +134,20 @@ export default function CommandPalette({
           window.location.assign(`${window.location.pathname}?mode=swarm`);
         },
       },
+      ...(onOpenOrbitalMap
+        ? [
+            {
+              id: 'open-orbital-map',
+              label: '🛰 Launch 3D Orbital Satellite Footprint (India → Rajasthan → Nairobi)',
+              category: 'Interactive Atlas',
+              keywords: 'satellite orbital globe map india rajasthan jaipur nairobi kenya gulf europe',
+              action: () => {
+                setOpen(false);
+                onOpenOrbitalMap();
+              },
+            },
+          ]
+        : []),
       {
         id: 'open-colophon',
         label: 'Under the Hood — How This Portfolio Is Engineered',
@@ -167,7 +183,7 @@ export default function CommandPalette({
         action: () => copyVipLink('Meta', 'fullstack', false),
       },
     ];
-  }, [onNavigate, onOpenColophon, onOpenProject, onOpenResume, onOpenRiver, onToast, query]);
+  }, [onNavigate, onOpenColophon, onOpenOrbitalMap, onOpenProject, onOpenResume, onOpenRiver, onToast, query]);
 
   const filtered = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);

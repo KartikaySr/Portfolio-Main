@@ -253,6 +253,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       try {
         const raw = new URLSearchParams(window.location.search).get('chapter');
         if (!raw) return null;
+        if (raw === 'execCut') return 'execCut';
         return STORY_CHAPTERS.some((ch) => ch.id === raw) ? raw : null;
       } catch {
         return null;
@@ -371,7 +372,14 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
         if (initialChapterRef.current) {
           const target = initialChapterRef.current;
           initialChapterRef.current = null;
-          window.setTimeout(() => sendDeckCommand('jump', { target, beat: 0 }), 80);
+          window.setTimeout(() => {
+            if (target === 'execCut') {
+              setInteractionMode('video');
+              sendDeckCommand('execCut');
+            } else {
+              sendDeckCommand('jump', { target, beat: 0 });
+            }
+          }, 80);
         }
         return;
       }
@@ -1269,6 +1277,13 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
             setChaptersOpen(false);
             setDossierOpen(false);
             setResumeOpen(true);
+          }}
+          onOpenProject={(pid) => {
+            setSelectedProjectId(pid);
+            setDossierTab('projects');
+            setChaptersOpen(false);
+            setResumeOpen(false);
+            setDossierOpen(true);
           }}
           onJumpChapter={(sceneId) => {
             sendDeckCommand('jump', { target: sceneId, beat: 0 });

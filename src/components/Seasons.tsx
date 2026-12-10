@@ -5,7 +5,7 @@ import { EASE, SectionHeading } from './fx';
 import EpisodeCard from './EpisodeCard';
 import { RailButtons } from './Rail';
 
-export default function Seasons() {
+export default function Seasons({ onOpenOrbitalMap }: { onOpenOrbitalMap?: () => void }) {
   const [active, setActive] = useState(seasons.length - 2);
   const [notesOpen, setNotesOpen] = useState(false);
   const season = seasons[active];
@@ -70,18 +70,31 @@ export default function Seasons() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Expandable Role Field Notes & On-Site Proof (1-click progressive depth) */}
+      {/* Expandable Role Field Notes & 3D Orbital Satellite Footprint (1-click progressive depth) */}
       <div className="gutter mt-2">
-        <button
-          type="button"
-          aria-expanded={notesOpen}
-          onClick={() => setNotesOpen((v) => !v)}
-          className="glass inline-flex min-h-10 items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide text-bone transition hover:border-accent-2/50"
-        >
-          <span className="text-accent">✦</span>
-          <span>{notesOpen ? 'Hide Internship Engineering Field Notes & Proof' : 'Inspect Internship Engineering Field Notes & Proof (3 Roles)'}</span>
-          <span className="text-mist">{notesOpen ? '▴' : '▾'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-expanded={notesOpen}
+            onClick={() => setNotesOpen((v) => !v)}
+            className="glass inline-flex min-h-10 items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide text-bone transition hover:border-accent-2/50"
+          >
+            <span className="text-accent">✦</span>
+            <span>{notesOpen ? 'Hide Internship Engineering Field Notes & Proof' : 'Inspect Internship Engineering Field Notes & Proof (3 Roles)'}</span>
+            <span className="text-mist">{notesOpen ? '▴' : '▾'}</span>
+          </button>
+
+          {onOpenOrbitalMap && (
+            <button
+              type="button"
+              onClick={onOpenOrbitalMap}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-xs font-semibold tracking-wide text-accent-2 transition hover:border-accent hover:bg-accent/20"
+            >
+              <span aria-hidden>🛰</span>
+              <span>Launch 3D Orbital Footprint (India → Rajasthan → Nairobi)</span>
+            </button>
+          )}
+        </div>
 
         <AnimatePresence initial={false}>
           {notesOpen && (

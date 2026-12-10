@@ -1,8 +1,32 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotionPref } from '../hooks/useMedia';
 
-export type MandyMood = 'idle' | 'hover' | 'thinking' | 'listening';
+export type MandyMood = 'idle' | 'hover' | 'thinking' | 'listening' | 'guiding';
 export type MandyVariant = 'auto' | 'river';
+export type MandyPersona = 'core' | 'jaipur' | 'gulf';
+
+export const MANDY_PERSONA_STORAGE_KEY = 'kartikay-mandy-persona';
+
+export function readStoredMandyPersona(): MandyPersona {
+  try {
+    const v = window.localStorage.getItem(MANDY_PERSONA_STORAGE_KEY);
+    if (v === 'jaipur' || v === 'gulf' || v === 'core') return v;
+    return 'core';
+  } catch {
+    return 'core';
+  }
+}
+
+export function setMandyPersona(next: MandyPersona) {
+  try {
+    window.localStorage.setItem(MANDY_PERSONA_STORAGE_KEY, next);
+  } catch {
+    /* ignore */
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('kartikay:mandy-persona', { detail: next }));
+  }
+}
 
 type ThemePalette = {
   shellTop: string;
@@ -18,7 +42,37 @@ type ThemePalette = {
   shadow: string;
 };
 
-function resolvePalette(variant: MandyVariant): ThemePalette {
+function resolvePalette(variant: MandyVariant, persona: MandyPersona): ThemePalette {
+  if (persona === 'jaipur') {
+    return {
+      shellTop: '#fef3c7',
+      shellMid: '#d99b26',
+      shellDeep: '#2e1a47',
+      visorTop: '#161130',
+      visorBot: '#090617',
+      eye: '#fcd34d',
+      eyeGlow: 'rgba(245, 158, 11, 0.92)',
+      ring: 'rgba(251, 191, 36, 0.82)',
+      cheek: 'rgba(249, 115, 22, 0.55)',
+      antenna: '#34d399',
+      shadow: 'rgba(217, 119, 6, 0.36)',
+    };
+  }
+  if (persona === 'gulf') {
+    return {
+      shellTop: '#ffffff',
+      shellMid: '#e9e1cf',
+      shellDeep: '#7d6230',
+      visorTop: '#0b1c17',
+      visorBot: '#050d0a',
+      eye: '#6ee7b7',
+      eyeGlow: 'rgba(212, 175, 55, 0.9)',
+      ring: 'rgba(226, 180, 88, 0.85)',
+      cheek: 'rgba(52, 211, 153, 0.48)',
+      antenna: '#f6d57a',
+      shadow: 'rgba(212, 175, 55, 0.34)',
+    };
+  }
   if (variant === 'river') {
     return {
       shellTop: '#e8fbff',
@@ -104,20 +158,24 @@ export default function Mandy3DAvatar({
   size = 76,
   mood = 'idle',
   variant = 'auto',
+  persona = 'core',
   className = '',
 }: {
   size?: number;
   mood?: MandyMood;
   variant?: MandyVariant;
+  persona?: MandyPersona;
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const moodRef = useRef<MandyMood>(mood);
   const variantRef = useRef<MandyVariant>(variant);
+  const personaRef = useRef<MandyPersona>(persona);
   const reduced = useReducedMotionPref();
 
   moodRef.current = mood;
   variantRef.current = variant;
+  personaRef.current = persona;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -151,7 +209,8 @@ export default function Mandy3DAvatar({
     const draw = (now: number) => {
       const t = reduced ? 0 : (now - t0) / 1000;
       const m = moodRef.current;
-      const pal = resolvePalette(variantRef.current);
+      const p = personaRef.current;
+      const pal = resolvePalette(variantRef.current, p);
 
       // Smooth spring toward cursor (or playful glance when thinking)
       const tx = m === 'thinking' ? Math.sin(t * 2.2) * 0.45 : target.x;
@@ -181,7 +240,7 @@ export default function Mandy3DAvatar({
       ctx.fill();
 
       // 2. Back half of 3D orbiting holographic ring
-      const ringSpeed = m === 'thinking' ? 2.6 : m === 'hover' ? 1.7 : 0.9;
+      const ringSpeed = m === 'thinking' ? 2.8 : m === 'guiding' ? 2.1 : m === 'hover' ? 1.7 : 0.9;
       const ringTilt = 0.24 + look.y * 0.1;
       const drawOrbitalHalf = (front: boolean) => {
         ctx.save();
@@ -196,6 +255,24 @@ export default function Mandy3DAvatar({
         ctx.shadowColor = pal.eyeGlow;
         ctx.shadowBlur = front ? 8 : 2;
         ctx.stroke();
+
+        // Architectural geometric orbital accents for Jaipur (lotus nodes) & Gulf (mashrabiya diamond nodes)
+        if (p === 'jaipur' || p === 'gulf') {
+          const nodeCount = 8;
+          for (let i = 0; i < nodeCount; i += 1) {
+            const na = (t * ringSpeed * 0.45 + (i * Math.PI * 2) / nodeCount) % (Math.PI * 2);
+            const nodeFront = Math.sin(na) >= 0;
+            if (nodeFront !== front) continue;
+            const nx = Math.cos(na) * 38;
+            const ny = Math.sin(na) * (12.5 + ringTilt * 10);
+            ctx.save();
+            ctx.translate(nx, ny);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = p === 'jaipur' ? (i % 2 === 0 ? '#34d399' : '#fde68a') : (i % 2 === 0 ? '#f6d57a' : '#6ee7b7');
+            ctx.fillRect(-1.5, -1.5, 3, 3);
+            ctx.restore();
+          }
+        }
 
         // Orbiting neural spark particle
         const pa = (t * ringSpeed) % (Math.PI * 2);
@@ -214,14 +291,14 @@ export default function Mandy3DAvatar({
 
       drawOrbitalHalf(false);
 
-      // Listening / voice pulse aura
-      if (m === 'listening') {
-        const pulse = (t * 1.4) % 1;
+      // Listening / voice or guiding pulse aura
+      if (m === 'listening' || m === 'guiding') {
+        const pulse = (t * (m === 'guiding' ? 1.0 : 1.4)) % 1;
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, 28 + pulse * 18, 0, Math.PI * 2);
         ctx.strokeStyle = pal.ring;
-        ctx.globalAlpha = (1 - pulse) * 0.7;
+        ctx.globalAlpha = (1 - pulse) * (m === 'guiding' ? 0.55 : 0.72);
         ctx.lineWidth = 2.2;
         ctx.stroke();
         ctx.restore();
@@ -335,6 +412,44 @@ export default function Mandy3DAvatar({
       ctx.fill();
       ctx.restore();
 
+      // Subtle luxury architectural crest finishes for Jaipur & Gulf personas
+      if (p === 'jaipur') {
+        // Faceted sandstone-gold geometric crest ribbon & lotus diamond jewel
+        ctx.save();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.7)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 21.5, 16.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.translate(cx + look.x * 2.2, cy - 26.5);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(-2.6, -2.6, 5.2, 5.2);
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-2.6, -2.6, 5.2, 5.2);
+        ctx.restore();
+      } else if (p === 'gulf') {
+        // Minimalist sculpted obsidian-and-gold double orbital crown ring
+        ctx.save();
+        ctx.translate(cx + look.x * 1.6, cy - 22.8);
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 19.5, 4.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#f6d57a';
+        ctx.lineWidth = 1.25;
+        ctx.shadowColor = 'rgba(212, 175, 55, 0.75)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.ellipse(0, -1.1, 19.5, 4.0, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 7. Curved Dark Glass Visor (shifts in 3D with look.x / look.y!)
       const vx = cx + look.x * 5.2;
       const vy = cy + 0.5 + look.y * 3.4;
@@ -397,6 +512,18 @@ export default function Mandy3DAvatar({
             ctx.fill();
           }
         }
+        ctx.restore();
+      }
+
+      // Subtle optical brow accent in Jaipur mode
+      if (p === 'jaipur') {
+        ctx.save();
+        ctx.translate(vx + exOff * 0.5, vy - 8.6 + eyOff * 0.4);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.9)';
+        ctx.shadowBlur = 5;
+        ctx.fillRect(-1.5, -1.5, 3, 3);
         ctx.restore();
       }
 

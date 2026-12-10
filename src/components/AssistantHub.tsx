@@ -1,11 +1,100 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { profile } from '../data/portfolio';
+import { profile, projects } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
-import Mandy3DAvatar from './Mandy3DAvatar';
+import Mandy3DAvatar, {
+  readStoredMandyPersona,
+  setMandyPersona,
+  type MandyPersona,
+} from './Mandy3DAvatar';
+import MandyRoleMatcher from './MandyRoleMatcher';
 
 type NavigationTarget = 'top' | 'about' | 'journey' | 'originals' | 'picks' | 'skills' | 'moments' | 'story' | 'contact';
-type ChatMessage = { role: 'assistant' | 'user'; text: string };
-type AssistantResponse = { reply: string; navigateTo: NavigationTarget | null; openResume: boolean };
+type PortfolioThemeId = 'default' | 'light' | 'pikachu' | 'electric';
+type CitationId =
+  | 'mindineers'
+  | 'gridforge'
+  | 'aetherq'
+  | 'nexus'
+  | 'finandrome'
+  | 'codeambers'
+  | 'resume'
+  | 'orbital'
+  | 'moments'
+  | 'river60'
+  | 'contact';
+
+type ChatMessage = { role: 'assistant' | 'user'; text: string; citations?: CitationId[] };
+type AssistantResponse = {
+  reply: string;
+  navigateTo: NavigationTarget | null;
+  openProject?: string | null;
+  openResume: boolean;
+  openOrbitalMap?: boolean;
+  setTheme?: PortfolioThemeId | null;
+  launchRiver?: string | null;
+  citations?: CitationId[];
+};
+
+const CITATION_LABELS: Record<CitationId, string> = {
+  mindineers: 'MindineersOS ↗',
+  gridforge: 'GridForge-AI ↗',
+  aetherq: 'AetherQ SQL Sandbox ↗',
+  nexus: 'Nexus Fraud ML ↗',
+  finandrome: 'Finandrome AI ↗',
+  codeambers: 'CodeAmbers IDE ↗',
+  resume: '⤓ Curriculum Vitae',
+  orbital: '🛰 3D Orbital Map',
+  moments: '◈ 8 Fieldwork Photos',
+  river60: '⚡ 60s 3D Executive Cut',
+  contact: '✉ Direct Contact',
+};
+
+const TOUR_STOPS: {
+  id: string;
+  step: string;
+  title: string;
+  note: string;
+  section: NavigationTarget;
+  ctaLabel: string;
+  ctaAction: 'sandbox' | 'orbital' | 'river' | 'resume';
+}[] = [
+  {
+    id: 'systems',
+    step: '01 / 04',
+    title: 'Interactive Engineering Sandboxes',
+    note: 'Every Case Study includes a deterministic live simulator — try breaking AetherQ’s SQL policy or draining GridForge-AI’s SQLite WAL outbox.',
+    section: 'originals',
+    ctaLabel: 'Test AetherQ Sandbox',
+    ctaAction: 'sandbox',
+  },
+  {
+    id: 'footprint',
+    step: '02 / 04',
+    title: 'Cross-Border Fieldwork & Orbital Atlas',
+    note: '3 engineering & operations roles spanning Grids Apps LLC (remote), Fracht Kenya (on-site Nairobi), and Jaipur / IIT national stages.',
+    section: 'journey',
+    ctaLabel: 'Launch 3D Satellite Dive',
+    ctaAction: 'orbital',
+  },
+  {
+    id: 'river',
+    step: '03 / 04',
+    title: 'River View — 13 Procedural WebGL2 Worlds',
+    note: 'Watch the 60-second Executive Cut or step through Kartikay’s systems as an interactive 3D presentation.',
+    section: 'moments',
+    ctaLabel: 'Launch 60s 3D Cut',
+    ctaAction: 'river',
+  },
+  {
+    id: 'cv',
+    step: '04 / 04',
+    title: 'Curriculum Vitae & Direct Contact',
+    note: 'Clean European-standard CV, verified credentials, and direct outreach — ready for SWE, Backend, and Applied AI teams.',
+    section: 'story',
+    ctaLabel: 'Open CV Viewer',
+    ctaAction: 'resume',
+  },
+];
 type SpeechResultEvent = Event & { results: ArrayLike<ArrayLike<{ transcript: string }>> };
 type SpeechRecognitionLike = {
   lang: string;
@@ -85,39 +174,109 @@ function resolveRiverChapter(message: string, navTarget: NavigationTarget): stri
 
 function buildLocalFallbackReply(message: string): AssistantResponse {
   const q = message.toLowerCase();
+  if (/light mode|light theme|daylight/.test(q)) {
+    return {
+      reply: `Switching the portfolio to Light Mode (editorial daylight paper). You can switch themes anytime from the top bar or by asking me.`,
+      navigateTo: null,
+      openResume: false,
+      setTheme: 'light',
+      citations: ['contact'],
+    };
+  }
+  if (/pikachu|gold theme/.test(q)) {
+    return {
+      reply: `Switching to the Pikachu Gold theme now.`,
+      navigateTo: null,
+      openResume: false,
+      setTheme: 'pikachu',
+    };
+  }
+  if (/dark mode|midnight|default theme/.test(q)) {
+    return {
+      reply: `Switching back to Midnight Lime (signature dark theme).`,
+      navigateTo: null,
+      openResume: false,
+      setTheme: 'default',
+    };
+  }
+  if (/satellite|orbital|globe|map|rajasthan|jaipur|geography|where/.test(q)) {
+    return {
+      reply: `Opening the 3D Orbital Satellite Footprint — diving from Low Earth Orbit into Rajasthan (Jaipur), IIT Roorkee & Bombay, Nairobi (Fracht Kenya), and the Gulf/European corridors.`,
+      navigateTo: null,
+      openResume: false,
+      openOrbitalMap: true,
+      citations: ['orbital', 'moments'],
+    };
+  }
+  if (/60s|executive cut|river view|3d story|video mode/.test(q)) {
+    return {
+      reply: `Launching River View — Kartikay’s 13-world WebGL2 interactive story engine.`,
+      navigateTo: null,
+      openResume: false,
+      launchRiver: /60|cut|exec/.test(q) ? 'execCut' : 'office',
+      citations: ['river60'],
+    };
+  }
   if (/resume|cv|pdf|hire|recruit/.test(q)) {
     return {
-      reply: `Kartikay Srivastava is a Software Engineer (B.Tech CSE — AI & ML, Class of 2027) with 3 cross-border engineering & operations roles (Grids Apps LLC, Fracht Kenya, Samatrix) and 6 verifiable systems. Open to European & global engineering roles — opening his Curriculum Vitae now.`,
+      reply: `Kartikay Srivastava is a Software Engineer (B.Tech CSE — AI & ML, Class of 2027) with 3 cross-border roles (Grids Apps LLC, Fracht Kenya, Samatrix) and 6 verifiable systems. Opening his Curriculum Vitae now — you can also try the Role Match tab to map any Job Description directly to his verified proof.`,
       navigateTo: 'story',
       openResume: true,
+      citations: ['resume', 'gridforge', 'aetherq'],
     };
   }
   if (/gridforge|energy|rust|tauri|wal|outbox|edge/.test(q)) {
     return {
-      reply: `GridForge-AI is Kartikay’s edge-first energy intelligence prototype (React/Tauri, Rust supervisor, Python/FastAPI) featuring a 14-stage human-authorized evidence chain, SQLite WAL offline outbox, 3,995 simulated telemetry rows, and 236 passing local tests. You can test its live offline outbox simulator inside Case Studies.`,
+      reply: `GridForge-AI is Kartikay’s edge-first energy intelligence prototype (React/Tauri, Rust supervisor, Python/FastAPI) featuring a 14-stage human-authorized evidence chain, SQLite WAL offline outbox, 3,995 simulated telemetry rows, and 236 passing local tests.`,
       navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect|demo/.test(q) ? 'gridforge' : null,
       openResume: false,
+      citations: ['gridforge', 'orbital'],
     };
   }
-  if (/aetherq|rag|pgvector|sql/.test(q)) {
+  if (/aetherq|rag|pgvector|sql|injection|guardrail/.test(q)) {
     return {
-      reply: `AetherQ pairs pgvector semantic RAG with a defense-in-depth SQL policy (AST-parsed allow-listed SELECTs, read-only Postgres role, row/time caps, and Supabase RLS). Try testing adversarial SQL prompts inside AetherQ’s live guardrail sandbox!`,
+      reply: `AetherQ pairs pgvector semantic RAG with a defense-in-depth SQL policy (AST-parsed allow-listed SELECTs, read-only Postgres role, row/time caps, and Supabase RLS). Opening the live guardrail workbench lets you test adversarial SQL directly.`,
       navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect|block|sql/.test(q) ? 'aetherq' : null,
       openResume: false,
+      citations: ['aetherq', 'resume'],
     };
   }
   if (/nexus|fraud|shap|ml|machine learning/.test(q)) {
     return {
       reply: `Nexus Fraud Intelligence evaluates classical ML models with SHAP per-transaction explanations — reaching 0.88 F1, 90% precision, and 86% recall across 85,443 test transactions (148 fraud cases, 0.17% base rate).`,
       navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect/.test(q) ? 'nexus' : null,
       openResume: false,
+      citations: ['nexus', 'resume'],
     };
   }
   if (/mindineers|plugin|agent|os/.test(q)) {
     return {
       reply: `MindineersOS is an open-source TypeScript/Bun/Hono/Drizzle agent runtime uniting 150+ plugins & model providers under typed extension contracts (actions, providers, services, routes, events).`,
       navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect/.test(q) ? 'mindineers' : null,
       openResume: false,
+      citations: ['mindineers', 'aetherq'],
+    };
+  }
+  if (/finandrome|lending|fineract|banking/.test(q)) {
+    return {
+      reply: `Finandrome AI is a 6-role human-authorized lending platform prototype built with Angular, Java, and Apache Fineract.`,
+      navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect/.test(q) ? 'finandrome' : null,
+      openResume: false,
+      citations: ['finandrome', 'orbital'],
+    };
+  }
+  if (/codeambers|ide|monaco|collab/.test(q)) {
+    return {
+      reply: `CodeAmbers is Kartikay’s collaborative cloud IDE prototype combining React, Monaco Editor, WebSockets, and containerized execution workflows.`,
+      navigateTo: 'originals',
+      openProject: /open|test|sandbox|show|inspect/.test(q) ? 'codeambers' : null,
+      openResume: false,
+      citations: ['codeambers'],
     };
   }
   if (/kenya|fracht|nairobi|intern|experience|grids|samatrix/.test(q)) {
@@ -125,13 +284,15 @@ function buildLocalFallbackReply(message: string): AssistantResponse {
       reply: `Kartikay has 3 roles: Software Engineer Intern at Grids Apps LLC (React/Node/REST APIs), Commercial Apprentice on-site at Fracht Kenya in Nairobi (auditing international logistics workflows), and Data Analytics Intern at Samatrix (Python/Pandas over 10,000+ rows).`,
       navigateTo: 'journey',
       openResume: false,
+      citations: ['orbital', 'moments', 'resume'],
     };
   }
-  if (/amit|shantanu|sanjeev|photo|moment|award|roorkee|bombay|nec|summit/.test(q)) {
+  if (/amit|shantanu|sanjeev|photo|moment|award|roorkee|bombay|nec|summit|tata/.test(q)) {
     return {
-      reply: `Kartikay won 1st Place at E-Cell IIT Bombay’s NEC 2024, placed Top 4 at IIT Roorkee’s BitByBit 48h Hackathon, spoke on stage at Rising Rajasthan, and captured moments with Amit Jain (CarDekho CEO), Shantanu Naidu (Goodfellows), and Sanjeev Kapoor. Jumping to Recognition & Fieldwork Frames!`,
+      reply: `Kartikay won 1st Place at E-Cell IIT Bombay’s NEC 2024, placed Top 4 at IIT Roorkee’s BitByBit 48h Hackathon, spoke on stage at Rising Rajasthan, and captured fieldwork moments across Jaipur, Nairobi, and encounters with Amit Jain, Shantanu Naidu, and Sanjeev Kapoor.`,
       navigateTo: 'moments',
       openResume: false,
+      citations: ['moments', 'orbital'],
     };
   }
   if (/skill|stack|python|typescript|react|node/.test(q)) {
@@ -139,6 +300,7 @@ function buildLocalFallbackReply(message: string): AssistantResponse {
       reply: `Kartikay works across 33 evidenced skills in 6 groups: Python, TypeScript, Java, C++, SQL, React, Next.js, Node.js, Express, FastAPI, PostgreSQL, Supabase, pgvector, Rust/Tauri, Docker, and core CS fundamentals.`,
       navigateTo: 'skills',
       openResume: false,
+      citations: ['gridforge', 'aetherq', 'resume'],
     };
   }
   if (/contact|email|linkedin|github/.test(q)) {
@@ -146,38 +308,55 @@ function buildLocalFallbackReply(message: string): AssistantResponse {
       reply: `You can reach Kartikay directly at ${profile.email} or via LinkedIn and GitHub. Taking you to the Contact section now.`,
       navigateTo: 'contact',
       openResume: false,
+      citations: ['contact', 'resume'],
     };
   }
   return {
-    reply: `Kartikay builds full-stack systems, backend services, and bounded AI (MindineersOS, GridForge-AI, AetherQ, Nexus Fraud ML, Finandrome AI, CodeAmbers) with 3 roles across Grids Apps LLC, Fracht Kenya, and Samatrix. Ask me about any project, internship, résumé, or photo story!`,
+    reply: `Kartikay builds full-stack systems, backend services, and bounded AI (MindineersOS, GridForge-AI, AetherQ, Nexus Fraud ML, Finandrome AI, CodeAmbers) with 3 cross-border roles. Try asking me to open AetherQ’s SQL sandbox, launch the 3D Orbital Map, switch themes, or paste a JD into the Role Match tab!`,
     navigateTo: null,
     openResume: false,
+    citations: ['gridforge', 'aetherq', 'orbital'],
   };
 }
 
 export default function AssistantHub({
   onNavigate,
   onOpenResume,
+  onOpenProject,
+  onOpenOrbitalMap,
+  onLaunchRiver,
+  onSwitchTheme,
   mode = 'portfolio',
   onJumpChapter,
   onRiverAction,
 }: {
   onNavigate: (target: NavigationTarget) => void;
   onOpenResume: () => void;
+  onOpenProject?: (projectId: string) => void;
+  onOpenOrbitalMap?: () => void;
+  onLaunchRiver?: (chapterOrExec?: string) => void;
+  onSwitchTheme?: (theme: PortfolioThemeId) => void;
   mode?: 'portfolio' | 'river';
   onJumpChapter?: (sceneId: string) => void;
   onRiverAction?: (action: 'video' | 'execCut' | 'moments' | 'dossier' | 'portfolio') => void;
 }) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [view, setView] = useState<'assistant' | 'analyzer'>('assistant');
+  const [view, setView] = useState<'assistant' | 'match' | 'analyzer'>('assistant');
+  const [persona, setPersonaState] = useState<MandyPersona>(readStoredMandyPersona);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [tourIdx, setTourIdx] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     mode === 'river'
       ? {
           role: 'assistant',
           text: "Hi, I’m Mandy — your 3D guide inside River View! Ask me about Kartikay’s systems, jump to any 3D chapter, launch the 60s Executive Cut, or open his real-world photo stories.",
+          citations: ['river60', 'moments', 'resume'],
         }
-      : initialMessage,
+      : {
+          ...initialMessage,
+          citations: ['gridforge', 'aetherq', 'orbital'],
+        },
   ]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -191,6 +370,163 @@ export default function AssistantHub({
   const triggerButton = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   useScrollLock(open);
+
+  // Keep Mandy's 3D finish synced if changed from Orbital Map or another tab/mode
+  useEffect(() => {
+    const onPersonaSync = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail === 'core' || detail === 'jaipur' || detail === 'gulf') {
+        setPersonaState(detail);
+      }
+    };
+    window.addEventListener('kartikay:mandy-persona', onPersonaSync);
+    return () => window.removeEventListener('kartikay:mandy-persona', onPersonaSync);
+  }, []);
+
+  // Close Guided Tour on Escape cleanly
+  useEffect(() => {
+    if (tourIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTourIdx(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tourIdx]);
+
+  function changePersona(next: MandyPersona) {
+    setPersonaState(next);
+    setMandyPersona(next);
+  }
+
+  function handleCitationClick(id: CitationId) {
+    setOpen(false);
+    if (id === 'resume') {
+      onOpenResume();
+      return;
+    }
+    if (id === 'orbital') {
+      if (onOpenOrbitalMap) onOpenOrbitalMap();
+      else onNavigate('journey');
+      return;
+    }
+    if (id === 'moments') {
+      if (mode === 'river' && onRiverAction) onRiverAction('moments');
+      else onNavigate('moments');
+      return;
+    }
+    if (id === 'river60') {
+      if (mode === 'river' && onRiverAction) onRiverAction('execCut');
+      else if (onLaunchRiver) onLaunchRiver('execCut');
+      return;
+    }
+    if (id === 'contact') {
+      if (mode === 'river' && onJumpChapter) onJumpChapter('questions');
+      else onNavigate('contact');
+      return;
+    }
+    if (projects.some((p) => p.id === id)) {
+      if (onOpenProject) {
+        onOpenProject(id);
+      } else if (mode === 'river' && onJumpChapter) {
+        onJumpChapter(resolveRiverChapter(id, 'originals'));
+      } else {
+        onNavigate('originals');
+      }
+    }
+  }
+
+  function executeAgentActions(result: AssistantResponse, userMessage: string) {
+    if (result.setTheme) {
+      if (onSwitchTheme) {
+        onSwitchTheme(result.setTheme);
+      } else {
+        try {
+          window.localStorage.setItem('kartikay-color-theme', result.setTheme);
+        } catch {
+          /* ignore */
+        }
+        window.dispatchEvent(new CustomEvent('kartikay:theme-change', { detail: result.setTheme }));
+      }
+    }
+
+    if (result.openOrbitalMap && onOpenOrbitalMap) {
+      window.setTimeout(() => {
+        setOpen(false);
+        onOpenOrbitalMap();
+      }, 550);
+      return;
+    }
+
+    if (result.launchRiver) {
+      window.setTimeout(() => {
+        setOpen(false);
+        if (mode === 'river') {
+          if (result.launchRiver === 'execCut' && onRiverAction) onRiverAction('execCut');
+          else if (onJumpChapter && result.launchRiver !== 'execCut') onJumpChapter(result.launchRiver!);
+        } else if (onLaunchRiver) {
+          onLaunchRiver(result.launchRiver!);
+        }
+      }, 550);
+      return;
+    }
+
+    if (result.openProject && onOpenProject) {
+      window.setTimeout(() => {
+        setOpen(false);
+        onOpenProject(result.openProject!);
+      }, 600);
+      return;
+    }
+
+    if (result.openResume) {
+      window.setTimeout(() => {
+        setOpen(false);
+        onOpenResume();
+      }, 600);
+      return;
+    }
+
+    if (result.navigateTo && result.navigateTo in targets) {
+      window.setTimeout(() => {
+        setOpen(false);
+        if (mode === 'river' && onJumpChapter) {
+          onJumpChapter(resolveRiverChapter(userMessage, result.navigateTo!));
+        } else {
+          onNavigate(result.navigateTo!);
+        }
+      }, 650);
+    }
+  }
+
+  function buildFollowUpMailto() {
+    const userTopics = messages
+      .filter((m) => m.role === 'user')
+      .map((m) => m.text.trim())
+      .slice(-3);
+    const subject = encodeURIComponent('Engineering Opportunity / Portfolio Follow-Up — Kartikay Srivastava');
+    const topicLines = userTopics.length
+      ? `We just explored your portfolio with Mandy (specifically: ${userTopics.join('; ')}).`
+      : 'I just explored your engineering portfolio and interactive systems.';
+    const body = encodeURIComponent(
+      `Hi Kartikay,\n\n${topicLines}\n\nI would love to connect regarding an engineering / applied AI opportunity.\n\nBest regards,`,
+    );
+    return `mailto:${profile.email}?subject=${subject}&body=${body}`;
+  }
+
+  function startGuidedTour() {
+    setOpen(false);
+    setTourIdx(0);
+    onNavigate(TOUR_STOPS[0].section);
+  }
+
+  function stepTour(nextIndex: number) {
+    if (nextIndex >= TOUR_STOPS.length) {
+      setTourIdx(null);
+      return;
+    }
+    setTourIdx(nextIndex);
+    onNavigate(TOUR_STOPS[nextIndex].section);
+  }
 
   useEffect(() => {
     feed.current?.scrollTo({ top: feed.current.scrollHeight, behavior: 'smooth' });
@@ -244,11 +580,14 @@ export default function AssistantHub({
     setMessages((current) => [...current, { role: 'user', text: message }]);
     setBusy(true);
 
+    const recentHistory = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
+    const activeContext = mode === 'river' ? 'Currently inside 3D River View' : 'Currently inside Full Portfolio';
+
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, history: recentHistory, activeContext }),
       });
       const data = await readResponse(response);
       if (!response.ok) throw new Error(getError(data, 'The assistant could not answer. Please try again.'));
@@ -265,41 +604,21 @@ export default function AssistantHub({
         throw new Error('The assistant returned an invalid response. Please try again.');
       }
       const result = data as AssistantResponse;
-      setMessages((current) => [...current, { role: 'assistant', text: result.reply }]);
-      if (result.navigateTo && result.navigateTo in targets) {
-        window.setTimeout(() => {
-          setOpen(false);
-          if (mode === 'river' && onJumpChapter) {
-            onJumpChapter(resolveRiverChapter(message, result.navigateTo!));
-          } else {
-            onNavigate(result.navigateTo!);
-          }
-        }, 650);
-      } else if (result.openResume) {
-        window.setTimeout(() => {
-          setOpen(false);
-          onOpenResume();
-        }, 650);
-      }
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', text: result.reply, citations: result.citations },
+      ]);
+      if (autoSpeak) speak(result.reply);
+      executeAgentActions(result, message);
     } catch {
       // Graceful offline / local-preview portfolio intelligence fallback so Mandy always responds helpfully
       const fallback = buildLocalFallbackReply(message);
-      setMessages((current) => [...current, { role: 'assistant', text: fallback.reply }]);
-      if (fallback.openResume) {
-        window.setTimeout(() => {
-          setOpen(false);
-          onOpenResume();
-        }, 700);
-      } else if (fallback.navigateTo) {
-        window.setTimeout(() => {
-          setOpen(false);
-          if (mode === 'river' && onJumpChapter) {
-            onJumpChapter(resolveRiverChapter(message, fallback.navigateTo!));
-          } else {
-            onNavigate(fallback.navigateTo!);
-          }
-        }, 700);
-      }
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', text: fallback.reply, citations: fallback.citations },
+      ]);
+      if (autoSpeak) speak(fallback.reply);
+      executeAgentActions(fallback, message);
     } finally {
       setBusy(false);
     }
@@ -358,52 +677,166 @@ export default function AssistantHub({
           className="fixed inset-0 z-[129] bg-black/60 backdrop-blur-[2px] transition-opacity"
         />
       )}
+      {/* Opt-In Mandy Guided Tour Banner (docked cleanly unless explicitly started) */}
+      {tourIdx !== null && mode === 'portfolio' && (
+        <aside
+          aria-label="Mandy guided portfolio tour"
+          className="dark-canvas fixed bottom-5 left-1/2 z-[142] w-[min(94vw,560px)] -translate-x-1/2 rounded-2xl border border-accent/35 bg-[#0c1018]/96 p-4 text-bone shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+        >
+          <div className="flex items-start gap-3">
+            <span className="shrink-0">
+              <Mandy3DAvatar size={50} mood="guiding" persona={persona} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
+                  Guided Tour · {TOUR_STOPS[tourIdx].step}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTourIdx(null)}
+                  className="text-xs text-mist hover:text-bone"
+                  aria-label="Exit guided tour"
+                >
+                  ✕ Exit
+                </button>
+              </div>
+              <h3 className="mt-0.5 text-sm font-semibold text-white">{TOUR_STOPS[tourIdx].title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-mist">{TOUR_STOPS[tourIdx].note}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const act = TOUR_STOPS[tourIdx].ctaAction;
+                    setTourIdx(null);
+                    if (act === 'sandbox' && onOpenProject) onOpenProject('aetherq');
+                    else if (act === 'orbital' && onOpenOrbitalMap) onOpenOrbitalMap();
+                    else if (act === 'river' && onLaunchRiver) onLaunchRiver('execCut');
+                    else if (act === 'resume') onOpenResume();
+                  }}
+                  className="rounded-lg bg-accent px-3 py-1.5 text-[11px] font-bold text-ink transition hover:bg-accent-2"
+                >
+                  {TOUR_STOPS[tourIdx].ctaLabel} ↗
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepTour(tourIdx + 1)}
+                  className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-bone transition hover:border-white/30"
+                >
+                  {tourIdx < TOUR_STOPS.length - 1 ? 'Next Stop →' : 'Finish Tour ✓'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
+
       <div className={`dark-canvas fixed z-[130] ${open ? 'inset-x-0 bottom-0 sm:inset-auto sm:bottom-7 sm:right-7' : mode === 'river' ? 'bottom-[74px] right-4 sm:bottom-[76px] sm:right-6' : 'bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-7 sm:right-7'}`}>
         {open && (
         <section
           ref={panel}
           role="dialog"
           aria-modal="true"
-          aria-label={view === 'assistant' ? 'Portfolio AI navigator' : 'Résumé analyzer'}
-          className="glass flex h-[min(88dvh,760px)] max-h-[calc(100dvh-env(safe-area-inset-top)-8px)] w-full flex-col overflow-hidden rounded-t-[26px] border border-white/15 bg-[#111115]/[0.98] pb-[env(safe-area-inset-bottom)] shadow-[0_28px_90px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:mb-3 sm:h-[min(78dvh,720px)] sm:max-h-[min(78dvh,720px)] sm:w-[min(94vw,440px)] sm:rounded-[26px] sm:pb-0"
+          aria-label={view === 'assistant' ? 'Portfolio AI navigator' : view === 'match' ? 'Role-fit evidence matcher' : 'Résumé analyzer'}
+          className="glass flex h-[min(88dvh,760px)] max-h-[calc(100dvh-env(safe-area-inset-top)-8px)] w-full flex-col overflow-hidden rounded-t-[26px] border border-white/15 bg-[#111115]/[0.98] pb-[env(safe-area-inset-bottom)] shadow-[0_28px_90px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:mb-3 sm:h-[min(80dvh,740px)] sm:max-h-[min(80dvh,740px)] sm:w-[min(94vw,452px)] sm:rounded-[26px] sm:pb-0"
         >
-          <header className="px-4 pb-4 pt-4 sm:px-5">
+          <header className="px-4 pb-3.5 pt-4 sm:px-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-[16px] bg-white/[0.04] ring-1 ring-white/10" aria-hidden>
                   <Mandy3DAvatar
                     size={52}
                     variant={mode === 'river' ? 'river' : 'auto'}
+                    persona={persona}
                     mood={busy ? 'thinking' : recording ? 'listening' : 'idle'}
                   />
                 </span>
                 <div>
                   <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${mode === 'river' ? 'text-[#38bdf8]' : 'text-accent'}`}>
-                    Mandy 3D · {mode === 'river' ? 'River View AI Guide' : 'Kartikay’s AI Companion'}
+                    Mandy 3D · {mode === 'river' ? 'River View Co-Pilot' : 'Agentic Portfolio Co-Pilot'}
                   </p>
-                  <h2 className="mt-1 text-base font-semibold tracking-tight text-bone">{view === 'assistant' ? 'What should we explore?' : 'Review a résumé'}</h2>
+                  <h2 className="mt-0.5 text-base font-semibold tracking-tight text-bone">
+                    {view === 'assistant'
+                      ? 'What should we explore?'
+                      : view === 'match'
+                        ? 'Match Role / Job Description'
+                        : 'Review a résumé'}
+                  </h2>
                 </div>
               </div>
               <button ref={closeButton} type="button" onClick={() => setOpen(false)} aria-label="Close AI panel" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-mist transition hover:bg-white/10 hover:text-bone">
                 ✕
               </button>
             </div>
-            <div role="group" aria-label="AI tools" className="mt-4 grid grid-cols-2 gap-1 rounded-[14px] bg-black/35 p-1">
+
+            {/* Subtle Architectural 3D Finish Switcher + Voice-Back Toggle */}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-0.5" role="group" aria-label="Mandy 3D avatar finish">
+                {(['core', 'jaipur', 'gulf'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={persona === p}
+                    onClick={() => changePersona(p)}
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition ${
+                      persona === p ? 'bg-white/15 text-bone' : 'text-smoke hover:text-mist'
+                    }`}
+                  >
+                    {p === 'core' ? 'Core' : p === 'jaipur' ? 'Jaipur' : 'Gulf'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {mode === 'portfolio' && (
+                  <button
+                    type="button"
+                    onClick={startGuidedTour}
+                    className="rounded-full border border-accent/35 bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-accent transition hover:bg-accent/20"
+                  >
+                    ✦ Guided Tour
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={autoSpeak}
+                  onClick={() => setAutoSpeak((v) => !v)}
+                  title="Toggle spoken voice replies"
+                  className={`rounded-full border px-2 py-1 font-mono text-[10px] transition ${
+                    autoSpeak
+                      ? 'border-accent/45 bg-accent/15 text-accent'
+                      : 'border-white/10 bg-white/[0.03] text-smoke hover:text-mist'
+                  }`}
+                >
+                  {autoSpeak ? '🔊 TTS' : '🔇 TTS'}
+                </button>
+              </div>
+            </div>
+
+            <div role="group" aria-label="AI tools" className="mt-3 grid grid-cols-3 gap-1 rounded-[14px] bg-black/35 p-1">
               <button
                 type="button"
                 aria-pressed={view === 'assistant'}
                 onClick={() => { setView('assistant'); setError(''); }}
-                className={`min-h-10 rounded-[10px] px-2 text-xs font-semibold transition ${view === 'assistant' ? 'bg-white/[0.12] text-bone shadow-sm' : 'text-mist hover:text-bone'}`}
+                className={`min-h-9 rounded-[10px] px-2 text-[11px] font-semibold transition ${view === 'assistant' ? 'bg-white/[0.12] text-bone shadow-sm' : 'text-mist hover:text-bone'}`}
               >
-                Ask the portfolio
+                Ask Mandy
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === 'match'}
+                onClick={() => { setView('match'); setError(''); }}
+                className={`min-h-9 rounded-[10px] px-2 text-[11px] font-semibold transition ${view === 'match' ? 'bg-white/[0.12] text-bone shadow-sm' : 'text-mist hover:text-bone'}`}
+              >
+                Role Match
               </button>
               <button
                 type="button"
                 aria-pressed={view === 'analyzer'}
                 onClick={() => { setView('analyzer'); setError(''); }}
-                className={`min-h-10 rounded-[10px] px-2 text-xs font-semibold transition ${view === 'analyzer' ? 'bg-white/[0.12] text-bone shadow-sm' : 'text-mist hover:text-bone'}`}
+                className={`min-h-9 rounded-[10px] px-2 text-[11px] font-semibold transition ${view === 'analyzer' ? 'bg-white/[0.12] text-bone shadow-sm' : 'text-mist hover:text-bone'}`}
               >
-                Résumé review
+                CV Review
               </button>
             </div>
           </header>
@@ -414,8 +847,22 @@ export default function AssistantHub({
                 {messages.map((message, index) => (
                   <article key={`${message.role}-${index}`} className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${message.role === 'user' ? 'ml-auto rounded-br-md bg-accent/15 text-bone ring-1 ring-accent/10' : 'rounded-bl-md bg-white/[0.055] text-bone ring-1 ring-white/[0.05]'}`}>
                     <p className="whitespace-pre-wrap">{message.text}</p>
+                    {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {message.citations.map((cid) => (
+                          <button
+                            key={cid}
+                            type="button"
+                            onClick={() => handleCitationClick(cid)}
+                            className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-[10.5px] font-semibold text-accent-2 transition hover:border-accent hover:bg-accent/20"
+                          >
+                            {CITATION_LABELS[cid]}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {message.role === 'assistant' && index > 0 && (
-                      <button type="button" onClick={() => speak(message.text)} className="mt-2 min-h-9 text-xs font-semibold text-accent hover:text-accent-2">
+                      <button type="button" onClick={() => speak(message.text)} className="mt-2 min-h-8 text-[11px] font-semibold text-mist hover:text-accent">
                         <span aria-hidden>◖</span> Read aloud
                       </button>
                     )}
@@ -423,8 +870,18 @@ export default function AssistantHub({
                 ))}
                 {busy && <p className="rounded-2xl rounded-bl-md bg-white/[0.055] px-4 py-3 text-sm text-mist" role="status">Thinking…</p>}
               </div>
-              <div className="px-4 pb-4 pt-3 sm:px-5">
-                <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-smoke">Explore</p>
+              <div className="px-4 pb-3.5 pt-3 sm:px-5">
+                <div className="mb-2 flex items-center justify-between px-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-smoke">Quick Actions</p>
+                  {messages.some((m) => m.role === 'user') && (
+                    <a
+                      href={buildFollowUpMailto()}
+                      className="font-mono text-[10px] font-semibold text-accent hover:text-accent-2"
+                    >
+                      ✉ Draft Follow-Up Email ↗
+                    </a>
+                  )}
+                </div>
                 <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
                   {mode === 'river' && onRiverAction ? (
                     <>
@@ -471,7 +928,19 @@ export default function AssistantHub({
                     </>
                   ) : (
                     <>
-                      {(['originals', 'moments', 'skills', 'story', 'contact'] as const).map((target) => (
+                      {onOpenOrbitalMap && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            onOpenOrbitalMap();
+                          }}
+                          className="min-h-9 shrink-0 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/12 px-3 text-[11px] font-semibold text-[#7dd3fc] transition hover:bg-[#38bdf8]/22"
+                        >
+                          🛰 3D Satellite Map
+                        </button>
+                      )}
+                      {(['originals', 'moments', 'story'] as const).map((target) => (
                         <button key={target} type="button" onClick={() => { setOpen(false); onNavigate(target); }} className="min-h-9 shrink-0 rounded-full border border-white/10 bg-white/[0.035] px-3 text-[11px] font-semibold text-mist transition hover:border-accent/25 hover:bg-accent/[0.06] hover:text-bone">
                           {targets[target]}
                         </button>
@@ -480,9 +949,13 @@ export default function AssistantHub({
                         type="button"
                         onClick={() => {
                           setOpen(false);
-                          const qs = new URLSearchParams(window.location.search);
-                          qs.set('mode', 'river');
-                          window.location.assign(`${window.location.pathname}?${qs.toString()}`);
+                          if (onLaunchRiver) {
+                            onLaunchRiver('execCut');
+                          } else {
+                            const qs = new URLSearchParams(window.location.search);
+                            qs.set('mode', 'river');
+                            window.location.assign(`${window.location.pathname}?${qs.toString()}`);
+                          }
                         }}
                         className="min-h-9 shrink-0 rounded-full border border-accent/35 bg-accent/10 px-3 text-[11px] font-semibold text-accent transition hover:bg-accent/20"
                       >
@@ -499,7 +972,7 @@ export default function AssistantHub({
                     maxLength={1200}
                     value={question}
                     onChange={(event) => setQuestion(event.target.value)}
-                    placeholder="Ask Mandy to show you the résumé…"
+                    placeholder="Try: “Open AetherQ’s SQL sandbox” or “Show Rajasthan satellite map”…"
                     className="min-h-12 min-w-0 flex-1 resize-none rounded-[16px] border border-white/10 bg-white/[0.045] px-4 py-3 text-sm text-bone outline-none placeholder:text-smoke focus:border-accent/50"
                   />
                   <button type="button" onClick={recording ? () => recognition.current?.stop() : startVoiceInput} aria-label={recording ? 'Stop speech input' : 'Start speech input'} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border text-lg transition ${recording ? 'border-red-400/40 bg-red-400/10 text-red-300' : 'border-white/10 bg-white/[0.045] text-bone hover:bg-white/10'}`}>
@@ -516,10 +989,24 @@ export default function AssistantHub({
                     ↑
                   </button>
                 </form>
-                {voiceError && <p className="mt-2 text-xs text-amber-200" role="status">{voiceError}</p>}
-                {error && <p className="mt-2 text-xs text-red-300" role="alert">{error}</p>}
+                <p className="mt-2 px-1 font-mono text-[9.5px] text-smoke">
+                  Grounded in verified portfolio records · Zero chat history stored
+                </p>
+                {voiceError && <p className="mt-1.5 text-xs text-amber-200" role="status">{voiceError}</p>}
+                {error && <p className="mt-1.5 text-xs text-red-300" role="alert">{error}</p>}
               </div>
             </>
+          ) : view === 'match' ? (
+            <MandyRoleMatcher
+              onOpenProject={
+                onOpenProject
+                  ? (pid) => {
+                      setOpen(false);
+                      onOpenProject(pid);
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <ResumeAnalyzer />
           )}
@@ -558,7 +1045,8 @@ export default function AssistantHub({
           <Mandy3DAvatar
             size={mode === 'river' ? 74 : 84}
             variant={mode === 'river' ? 'river' : 'auto'}
-            mood={hovered ? 'hover' : 'idle'}
+            persona={persona}
+            mood={tourIdx !== null ? 'guiding' : hovered ? 'hover' : 'idle'}
           />
         </span>
       </button>
