@@ -67,12 +67,19 @@ export function useSmoothScroll() {
   return ctx;
 }
 
-/** Locks page scroll while `active` is true (used by overlays). */
+/** Locks page scroll while `active` is true (safe both inside and outside SmoothScrollProvider). */
 export function useScrollLock(active: boolean) {
-  const { lock, unlock } = useSmoothScroll();
+  const ctx = useContext(ScrollCtx);
   useEffect(() => {
     if (!active) return;
-    lock();
-    return unlock;
-  }, [active, lock, unlock]);
+    if (ctx) {
+      ctx.lock();
+      return ctx.unlock;
+    }
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prev;
+    };
+  }, [active, ctx]);
 }

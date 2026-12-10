@@ -429,9 +429,9 @@ replaceExact(
   'pile subtitle line'
 );
 replaceExact(
-  'for(let U=-14;U<0;U++){let j=x(U,0);j.material=v}',
-  '{let _sf=["/assets/story/rising-rajasthan.webp","/assets/story/fracht-nairobi.webp","/assets/story/iit-roorkee.webp","/assets/story/amit-jain.webp","/assets/story/shantanu-naidu.webp","/assets/story/sanjeev-kapoor.webp"],_tl=new ba;for(let U=-14;U<0;U++){if(U>=-7&&U<=-2){let _m=x(U,1);_tl.load(_sf[-U-2],J=>{J.colorSpace=Mn;J.anisotropy=8;_m.material.uniforms.tA.value=J})}else{let j=x(U,0);j.material=v}}}',
-  'pile golden-hour 3D story photo monument frames'
+  'for(let U=Eh.length;U<Eh.length+16;U++){let j=x(U,0);j.material=v}',
+  '{let _sf=["/assets/story/rising-rajasthan.webp","/assets/story/fracht-nairobi.webp","/assets/story/iit-roorkee.webp","/assets/story/amit-jain.webp","/assets/story/shantanu-naidu.webp","/assets/story/sanjeev-kapoor.webp"],_tl=new ba;for(let U=Eh.length;U<Eh.length+16;U++){if(U<Eh.length+6){let _m=x(U,1);_tl.load(_sf[U-Eh.length],J=>{J.colorSpace=Mn;J.anisotropy=8;_m.material.uniforms.tA.value=J})}else{let j=x(U,0);j.material=v}}}',
+  'pile golden-hour 3D story photo monument frames in front of camera'
 );
 
 // 14. Scene 13 (questions): Finale — Let's Build Something Real

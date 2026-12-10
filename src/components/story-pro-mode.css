@@ -1138,6 +1138,191 @@
   color: #ffffff;
 }
 
+/* Live Chapter-Synced 3D Origami Photo Card right on the River View Stage */
+.story-pro-stage-photo-wrap {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left, 16px));
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 27;
+  perspective: 1100px;
+}
+
+.story-pro-stage-photo-card {
+  width: 248px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(9, 13, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-origin: bottom left;
+  animation: riverOrigamiUnfold 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes riverOrigamiUnfold {
+  from {
+    opacity: 0;
+    transform: rotateX(-28deg) translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.story-pro-stage-photo-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #06080e;
+  overflow: hidden;
+}
+
+.story-pro-stage-photo-imgbtn {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.story-pro-stage-photo-imgbtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-pro-stage-photo-card:hover .story-pro-stage-photo-imgbtn img {
+  transform: scale(1.06);
+}
+
+.story-pro-stage-photo-stamp {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 9, 15, 0.8);
+  backdrop-filter: blur(8px);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.story-pro-stage-photo-min {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 9, 15, 0.72);
+  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1;
+  transition: background 0.18s ease;
+}
+
+.story-pro-stage-photo-min:hover {
+  background: rgba(56, 189, 248, 0.35);
+  color: #ffffff;
+}
+
+.story-pro-stage-photo-body {
+  padding: 10px 12px 11px;
+  border-top: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.story-pro-stage-photo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-pro-stage-photo-head strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.story-pro-stage-photo-head span {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  color: #93a3b8;
+  flex-shrink: 0;
+}
+
+.story-pro-stage-photo-body p {
+  margin: 2px 0 9px;
+  font-size: 11px;
+  color: #b7c3d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.story-pro-stage-photo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-pro-stage-photo-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.story-pro-stage-photo-dots button {
+  all: unset;
+  cursor: pointer;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: all 0.2s ease;
+}
+
+.story-pro-stage-photo-dots button:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.story-pro-stage-photo-dots button.is-active {
+  width: 18px;
+  background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+}
+
+.story-pro-stage-photo-all {
+  all: unset;
+  cursor: pointer;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--river-accent);
+}
+
+.story-pro-stage-photo-all:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .story-pro-stage-photo-wrap {
+    display: none;
+  }
+}
+
 /* Shortcuts help modal */
 .story-pro-help-card {
   position: fixed;

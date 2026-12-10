@@ -83,8 +83,8 @@ export default function ProfileSelector({
             <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
               Full Portfolio
             </span>
-            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
-              The complete story, in order
+            <span className="max-w-[10.5rem] text-[11px] leading-snug text-smoke">
+              6 interactive sandboxes, 4 themes &amp; floating 3D Mandy
             </span>
           </button>
         </motion.li>
@@ -103,8 +103,8 @@ export default function ProfileSelector({
             <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
               Swarm Mode
             </span>
-            <span className="max-w-[9.5rem] text-[11px] leading-snug text-smoke">
-              A cyberpunk swarm rebuild of the portfolio
+            <span className="max-w-[10.5rem] text-[11px] leading-snug text-smoke">
+              36 AI cursor agents rebuilding the live site across themes
             </span>
           </button>
         </motion.li>
@@ -141,8 +141,8 @@ export default function ProfileSelector({
             <span className="font-sans text-sm font-medium text-mist transition group-hover:text-bone sm:text-base">
               River View
             </span>
-            <span className="max-w-[10.5rem] text-[11px] leading-snug text-smoke">
-              Interactive PPT, cinema video &amp; 3D cursor flow
+            <span className="max-w-[11rem] text-[11px] leading-snug text-smoke">
+              13 WebGL2 worlds, live photo stories, PPT, Video &amp; Cursor
             </span>
           </button>
         </motion.li>

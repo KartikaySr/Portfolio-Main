@@ -12,6 +12,15 @@ const block = {
   show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE } },
 };
 
+const PROJECT_RIVER_CHAPTER: Record<string, string> = {
+  mindineers: 'swarm',
+  gridforge: 'dominoes',
+  aetherq: 'aim',
+  nexus: 'lamp',
+  finandrome: 'futures',
+  codeambers: 'loop',
+};
+
 export default function ProjectModal({ project, onClose, onSwitch }: { project: Project; onClose: () => void; onSwitch: (p: Project) => void }) {
   useScrollLock(true);
   const scroller = useRef<HTMLDivElement>(null);
@@ -140,6 +149,23 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                     >
                       Open live demo ↗
                     </a>
+                  </Magnetic>
+                )}
+                {PROJECT_RIVER_CHAPTER[project.id] && (
+                  <Magnetic>
+                    <button
+                      type="button"
+                      data-cursor="play"
+                      onClick={() => {
+                        const qs = new URLSearchParams(window.location.search);
+                        qs.set('mode', 'river');
+                        qs.set('chapter', PROJECT_RIVER_CHAPTER[project.id]);
+                        window.location.assign(`${window.location.pathname}?${qs.toString()}`);
+                      }}
+                      className="flex min-h-12 items-center gap-2 rounded-md border border-accent/45 bg-accent/12 px-5 text-[14px] font-semibold text-accent-2 transition hover:border-accent hover:bg-accent/20"
+                    >
+                      ▶ Watch in 3D River View
+                    </button>
                   </Magnetic>
                 )}
               </motion.div>

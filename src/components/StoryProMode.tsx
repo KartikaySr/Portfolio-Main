@@ -15,6 +15,7 @@ import {
 } from '../data/portfolio';
 import ProjectDetailContent from './ProjectDetailContent';
 import { ResumeSheet } from './ResumeViewer';
+import AssistantHub from './AssistantHub';
 import { useMedia } from '../hooks/useMedia';
 import {
   readRiverContinuity,
@@ -245,6 +246,33 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [vip] = useState(() => readVipContext());
   const [resumeBookmark, setResumeBookmark] = useState<RiverContinuity | null>(() => readRiverContinuity());
+  const [stagePhotoIdx, setStagePhotoIdx] = useState<number>(0);
+  const [stagePhotoOpen, setStagePhotoOpen] = useState<boolean>(true);
+  const initialChapterRef = useRef<string | null>(
+    (() => {
+      try {
+        return new URLSearchParams(window.location.search).get('chapter');
+      } catch {
+        return null;
+      }
+    })(),
+  );
+
+  // Sync featured real-world photograph smoothly with the current River View chapter
+  useEffect(() => {
+    const map: Record<string, number> = {
+      office: 0, // Rising Rajasthan Podium
+      boat: 1, // Fracht Nairobi Field Ops
+      calendar: 2, // IIT Roorkee BitByBit Top 4
+      selectall: 3, // With Amit Jain
+      futures: 4, // With Shantanu Naidu
+      pile: 5, // With Sanjeev Kapoor
+      questions: 5,
+    };
+    if (deckState.scene in map) {
+      setStagePhotoIdx(map[deckState.scene]);
+    }
+  }, [deckState.scene]);
 
   const currentChapter = STORY_CHAPTERS[deckState.index] ?? STORY_CHAPTERS[0];
   const hasOverlay = chaptersOpen || dossierOpen || resumeOpen;
@@ -334,6 +362,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       if (data.type === 'story-pro:ready') {
         setDeckReady(true);
         sendDeckCommand('setMode', { mode: interactionMode, play: interactionMode === 'video' });
+        if (initialChapterRef.current) {
+          const target = initialChapterRef.current;
+          initialChapterRef.current = null;
+          window.setTimeout(() => sendDeckCommand('jump', { target, beat: 0 }), 80);
+        }
         return;
       }
 
@@ -485,10 +518,10 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       }`}
       onPointerMove={wakeChrome}
     >
-      {/* Full-window 60fps WebGL2 3D River View Engine */}
+      {/* Full-window 60fps WebGL2 3D River View Engine (cache-busted for fresh 3D story frames) */}
       <iframe
         ref={iframeRef}
-        src="/the-last-boring-portfolio.html?quick"
+        src="/the-last-boring-portfolio.html?quick&v=river3"
         title="Kartikay Srivastava — River View 3D Interactive Story"
         className="story-pro-stage-frame"
         allow="autoplay; fullscreen"
@@ -611,6 +644,20 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
 
           <button
             type="button"
+            className={`story-pro-btn ${dossierOpen && dossierTab === 'frames' ? 'is-active' : ''}`}
+            onClick={() => {
+              setChaptersOpen(false);
+              setResumeOpen(false);
+              setDossierTab('frames');
+              setDossierOpen(true);
+            }}
+            title="Inspect all 6 real-world fieldwork & builder encounter photos"
+          >
+            <span>◈ Photos (6)</span>
+          </button>
+
+          <button
+            type="button"
             className={`story-pro-btn story-pro-hide-mobile ${chaptersOpen ? 'is-active' : ''}`}
             onClick={() => {
               setDossierOpen(false);
@@ -677,7 +724,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           className="story-pro-chrome"
           style={{
             position: 'fixed',
-            left: 'max(16px, env(safe-area-inset-left, 16px))',
+            left: stagePhotoOpen && !smallScreen ? 280 : 'max(16px, env(safe-area-inset-left, 16px))',
             bottom: 'calc(68px + env(safe-area-inset-bottom, 0px))',
             zIndex: 28,
             display: 'flex',
@@ -1067,6 +1114,132 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
           />
         ))}
       </nav>
+
+      {/* Live Chapter-Synced 3D Origami Photo Card right on the River View Stage */}
+      {!hasOverlay && !notesOpen && (
+        <div className="story-pro-stage-photo-wrap story-pro-chrome">
+          {stagePhotoOpen ? (
+            (() => {
+              const activePhoto = storyFrames[stagePhotoIdx] ?? storyFrames[0];
+              return (
+                <aside className="story-pro-stage-photo-card" aria-label={`Story frame: ${activePhoto.title}`}>
+                  <div className="story-pro-stage-photo-media">
+                    <button
+                      type="button"
+                      className="story-pro-stage-photo-imgbtn"
+                      onClick={() => {
+                        setDossierTab('frames');
+                        setDossierOpen(true);
+                      }}
+                      title="Open all 6 fieldwork & builder encounter frames"
+                    >
+                      <img src={activePhoto.image} alt={`${activePhoto.title} — ${activePhoto.personOrEvent}`} />
+                      <span className="story-pro-stage-photo-stamp" style={{ color: activePhoto.accent }}>
+                        {activePhoto.num} · {activePhoto.stamp}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="story-pro-stage-photo-min"
+                      onClick={() => setStagePhotoOpen(false)}
+                      aria-label="Minimize photo card"
+                      title="Minimize photo card"
+                    >
+                      −
+                    </button>
+                  </div>
+                  <div className="story-pro-stage-photo-body">
+                    <div className="story-pro-stage-photo-head">
+                      <strong>{activePhoto.title}</strong>
+                      <span>{activePhoto.year}</span>
+                    </div>
+                    <p>{activePhoto.personOrEvent}</p>
+                    <div className="story-pro-stage-photo-footer">
+                      <div className="story-pro-stage-photo-dots" role="tablist" aria-label="Switch real-world photo">
+                        {storyFrames.map((sf, idx) => (
+                          <button
+                            key={sf.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === stagePhotoIdx}
+                            aria-label={`${sf.num}: ${sf.title}`}
+                            title={`${sf.num} · ${sf.title}`}
+                            className={idx === stagePhotoIdx ? 'is-active' : ''}
+                            onClick={() => setStagePhotoIdx(idx)}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="story-pro-stage-photo-all"
+                        onClick={() => {
+                          setDossierTab('frames');
+                          setDossierOpen(true);
+                        }}
+                      >
+                        All 6 ↗
+                      </button>
+                    </div>
+                  </div>
+                </aside>
+              );
+            })()
+          ) : (
+            <button
+              type="button"
+              className="story-pro-btn"
+              onClick={() => setStagePhotoOpen(true)}
+              title="Show live fieldwork & encounter photo card"
+            >
+              <span>◈ Show Photo ({stagePhotoIdx + 1}/6)</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Floating 3D Mandy AI Guide inside River View */}
+      {!hasOverlay && (
+        <AssistantHub
+          mode="river"
+          onNavigate={() => {}}
+          onOpenResume={() => {
+            setChaptersOpen(false);
+            setDossierOpen(false);
+            setResumeOpen(true);
+          }}
+          onJumpChapter={(sceneId) => {
+            sendDeckCommand('jump', { target: sceneId, beat: 0 });
+            focusStage();
+          }}
+          onRiverAction={(action) => {
+            if (action === 'execCut') {
+              setInteractionMode('video');
+              sendDeckCommand('execCut');
+              focusStage();
+            } else if (action === 'video') {
+              switchInteractionMode('video');
+            } else if (action === 'moments') {
+              setChaptersOpen(false);
+              setResumeOpen(false);
+              setDossierTab('frames');
+              setDossierOpen(true);
+            } else if (action === 'dossier') {
+              openContextualDossier(currentChapter);
+            } else if (action === 'portfolio') {
+              const qs = new URLSearchParams(window.location.search);
+              qs.delete('mode');
+              qs.delete('chapter');
+              try {
+                sessionStorage.setItem('kartikay-engineering-profile', 'portfolio');
+              } catch {
+                /* ignore */
+              }
+              const next = qs.toString() ? `${window.location.pathname}?${qs.toString()}` : window.location.pathname;
+              window.location.assign(next);
+            }
+          }}
+        />
+      )}
 
       {/* OVERLAY 1: All 13 Chapters Storyboard Grid */}
       {chaptersOpen && (

@@ -49,6 +49,15 @@ function readStoredProfile(): ProfileId | null {
   }
 }
 
+function buildModeUrl(targetMode?: 'swarm' | 'river') {
+  const qs = new URLSearchParams(window.location.search);
+  qs.delete('chapter');
+  if (targetMode) qs.set('mode', targetMode);
+  else qs.delete('mode');
+  const query = qs.toString();
+  return query ? `${window.location.pathname}?${query}` : window.location.pathname;
+}
+
 export default function App() {
   const mode = new URLSearchParams(window.location.search).get('mode');
   if (mode === 'swarm') {
@@ -65,7 +74,7 @@ export default function App() {
       } catch {
         /* ignore */
       }
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState({}, '', buildModeUrl());
       window.location.reload();
     }} />;
   }
@@ -159,10 +168,10 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
             key="profiles"
             onPick={pickProfile}
             onSwarm={() => {
-              window.location.assign(`${window.location.pathname}?mode=swarm`);
+              window.location.assign(buildModeUrl('swarm'));
             }}
             onRiver={() => {
-              window.location.assign(`${window.location.pathname}?mode=river`);
+              window.location.assign(buildModeUrl('river'));
             }}
           />
         )}
@@ -177,7 +186,7 @@ function Series({ swarmMode = false }: { swarmMode?: boolean }) {
             onOpenModes={() => {
               if (swarmMode) {
                 window.__swarmRebuild?.stop(true);
-                window.history.replaceState({}, '', window.location.pathname);
+                window.history.replaceState({}, '', buildModeUrl());
                 try {
                   sessionStorage.removeItem(STORAGE_KEY);
                 } catch {
