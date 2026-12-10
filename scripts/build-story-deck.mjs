@@ -72,12 +72,12 @@ replaceExact(
 );
 replaceExact(
   'let f=i.text("better.",{x:960,y:540,size:210,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
-  'let _c4=_mkCard("/assets/story/amit-jain.webp","ET SUMMIT \\u00B7 WITH AMIT JAIN","#ffd60a",700,82,520,320);u.add(_c4);let f=i.text("tested.",{x:960,y:600,size:200,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
+  'let _c4a=_mkCard("/assets/story/tata-tribute.webp","CLEAN ENERGY EXPO \\u00B7 TATA POWER","#f5bd45",140,86,470,295),_c4b=_mkCard("/assets/story/amit-jain.webp","ET SUMMIT \\u00B7 WITH AMIT JAIN","#ffd60a",1310,86,470,295);u.add(_c4a,_c4b);let f=i.text("tested.",{x:960,y:600,size:200,font:"pixel",color:"#0d3b2a",align:"center",valign:"middle"})',
   'office world 4 Marvel frame'
 );
 replaceExact(
   'let d=i.text("better",{x:960,y:540,size:330,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04});u.add(d);',
-  'let _c5a=_mkCard("/assets/story/shantanu-naidu.webp","JAIPUR \\u00B7 WITH SHANTANU NAIDU","#c49cff",110,100,460,288),_c5b=_mkCard("/assets/story/sanjeev-kapoor.webp","ET SUMMIT \\u00B7 WITH SANJEEV KAPOOR","#ffc45d",1350,690,460,288);u.add(_c5a,_c5b);let d=i.text("shipped",{x:960,y:540,size:276,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04});u.add(d);',
+  'let _c5a=_mkCard("/assets/story/shantanu-naidu.webp","JAIPUR \\u00B7 WITH SHANTANU NAIDU","#c49cff",110,96,440,275),_c5b=_mkCard("/assets/story/sanjeev-kapoor.webp","ET SUMMIT \\u00B7 WITH SANJEEV KAPOOR","#ffc45d",1370,695,440,275),_c5c=_mkCard("/assets/story/jecrc-incubation.webp","JECRC INCUBATION \\u00B7 1,500+ STUDENTS","#38bdf8",1370,96,440,275);u.add(_c5a,_c5b,_c5c);let d=i.text("shipped",{x:960,y:540,size:276,font:"jb",color:"#ffffff",align:"center",valign:"middle",tracking:-.04});u.add(d);',
   'office world 5 Marvel frames'
 );
 replaceExact(
@@ -97,7 +97,7 @@ replaceExact(
 );
 replaceExact(
   'wA=["Introduction","Benefits and challenges","Best practices","Next steps","Questions"]',
-  'wA=["Education & CGPA 8.72","3 engineering roles","6 selected case studies","33 technical skills","Resume & contact"]',
+  'wA=["CS & Systems Foundations","3 Cross-Border Roles","6 Verifiable Case Studies","33 Evidenced Skills","Curriculum Vitae & Contact"]',
   'office bullets'
 );
 replaceExact(
@@ -107,7 +107,7 @@ replaceExact(
 );
 replaceExact(
   `notes:[\`Hello. This is a talk about the future of AI.\n(Say it flatly. Let the slide be boring. Wait.)\`,\`Here is the agenda. We will start with an introduction, then look at benefits and challenges...\n(Read the bullets out loud, slowly. Then press next and stop talking.)\`,"Do not touch anything. Let the deck work. Pick up again when the chart is on screen."]`,
-  `notes:["I am Kartikay Srivastava — a Jaipur-based Software Engineer and B.Tech CSE (AI & ML) undergraduate at JECRC University (CGPA 8.72/10). Most portfolios hand you a static list of bullets.","Education, three roles across India, Kenya, and remote engineering, six full-stack & AI systems, thirty-three skills, sixteen credentials. Useful on paper — flat on a slide.","Press next and let the slide break open into the actual engineering story."]`,
+  `notes:["I am Kartikay Srivastava — a Software Engineer specializing in full-stack systems, backend architecture, and bounded applied AI. Most portfolios hand you a static list of bullets.","Systems foundations, three cross-border engineering and operations roles, six verifiable architectures, thirty-three technical skills, sixteen credentials. Clear on paper — flat on a slide.","Press next and let the slide open into the live engineering work."]`,
   'office speaker notes'
 );
 replaceExact(
@@ -124,7 +124,7 @@ replaceExact(
 // 3. Shared Chart & Scene 2 (tower): Engineering Trajectory 2019 -> 2027
 replaceExact(
   'label:"GPT-4, 4 minutes"',
-  'label:"JECRC AI & ML · 8.72"',
+  'label:"JECRC · B.Tech AI & ML"',
   'tower milestone 1'
 );
 replaceExact(
@@ -174,12 +174,12 @@ replaceExact(
 );
 replaceExact(
   'beats:[{dur:4,hold:4,delay:1.8,page:"21"},{dur:5,hold:4,page:"34"},{dur:7,hold:4,page:"55"},{dur:9,hold:6,page:"89"}]',
-  'beats:[{dur:4,hold:4,delay:1.8,page:"8.72"},{dur:5,hold:4,page:"10K+"},{dur:7,hold:4,page:"236"},{dur:9,hold:6,page:"2027"}]',
+  'beats:[{dur:4,hold:4,delay:1.8,page:"CS CORE"},{dur:5,hold:4,page:"10K+"},{dur:7,hold:4,page:"236"},{dur:9,hold:6,page:"2027"}]',
   'tower HUD beats'
 );
 replaceExact(
   'notes:["METR measures how long a task AI can finish on its own, half the time. GPT-4 could manage about four minutes of work. This is a linear scale, so nearly everything is on the floor.","In April 2025, o3 reached two hours. In November 2025, Opus 4.5 reached 4.9 hours and the line left the slide. Source: METR time horizons, 50 percent success.","February 2026, Opus 4.6, twelve hours. April, Mythos Preview, seventeen. METR reported GPT-6 Astra at about forty hours in November 2026, and puts the recent doubling time at 3.6 months. Be honest about the error bars: for forty hours the range is 13 to 2,645, because the test is running out of long tasks.","The dashed part is only the trend continued, not a measurement: 200 hours in July 2027. Look down. Everything before 2025 is at the very bottom."]',
-  'notes:["Every system starts with fundamentals: CBSE at Delhi Public School Jaipur (89.8% Class X, 77.4% Class XII) and B.Tech CSE (AI & ML) at JECRC University with an 8.72/10 CGPA across DSA, OOP, DBMS, OS, and Networks.","In summer 2025 the work left the classroom: Python & Pandas validation pipelines over 10,000+ operational records at Samatrix Consulting, followed by international logistics workflow analysis at Fracht Kenya in Nairobi.","Across 2025–2026 came full-stack production features & REST APIs at Grids Apps LLC, alongside six systems: Nexus Fraud Intelligence, AetherQ, CodeAmbers, Finandrome AI, GridForge-AI, and MindineersOS.","Graduating in 2027 — look down at the water below: every early course and script sits at the base of that climb."]',
+  'notes:["Every reliable system rests on fundamentals: algorithms, object-oriented architecture, databases, operating systems, and computer networks across B.Tech CSE (AI & ML) at JECRC University.","In summer 2025 the work moved into live operations: Python & Pandas validation pipelines over 10,000+ operational records at Samatrix Consulting, followed by international logistics workflow analysis on-site at Fracht Kenya in Nairobi.","Across 2025–2026 came distributed full-stack engineering and REST APIs at Grids Apps LLC, alongside six systems: Nexus Fraud Intelligence, AetherQ, CodeAmbers, Finandrome AI, GridForge-AI, and MindineersOS.","Graduating in 2027 — open to European and global engineering roles where architectural rigor and execution matter."]',
   'tower speaker notes'
 );
 replaceExact(
@@ -305,17 +305,17 @@ replaceExact(
 );
 replaceExact(
   'beats:[{dur:3.5,hold:2.5,delay:.9,page:"20,365,011,074"},{dur:6,hold:3,page:"365,435,296,162"},{dur:6,hold:4,page:"10,610,209,857,723"},{dur:6,hold:4,page:"1.3 \\xD7 10^15"}]',
-  'beats:[{dur:3.5,hold:2.5,delay:.9,page:"2023–2027"},{dur:6,hold:3,page:"8.72 CGPA"},{dur:6,hold:4,page:"3 ROLES"},{dur:6,hold:4,page:"2027"}]',
+  'beats:[{dur:3.5,hold:2.5,delay:.9,page:"2023–2027"},{dur:6,hold:3,page:"6 SYSTEMS"},{dur:6,hold:4,page:"3 ROLES"},{dur:6,hold:4,page:"2027"}]',
   'calendar HUD beats'
 );
 replaceExact(
   'notes:["This is 2027 on the wall. Three hundred and sixty five days, and the printer gave every one of them the same size.","Now size each day by how much AI progress happens in it, next to a day in 2025. In this run it is about 1.7 on the first of January, 6 by the middle of February, 40 on 12 April, a thousand by 1 July. January to March turn into lint. June does not fit. This is one modelled run, not a measurement.","In the example run from the AI Futures Project, November 2026 update, 12 April is the day AI beats the best human researchers, and 1 July is superintelligence. It is one published run, and the authors\\u2019 own medians are later: May to August 2027 for the superhuman researcher. If someone asks how 200-hour tasks and superintelligence can land in the same month: the tower was the old trend continued, this is a model where AI speeds up its own progress.","And it keeps going. At a thousand times the pace, one July day holds more than a year of 2025. Let that day open."]',
-  'notes:["2027 marks graduation from JECRC University (B.Tech CSE — AI & ML, 8.72/10 CGPA). On paper, every semester looks the same size.","Size the timeline by engineering density instead: from CS fundamentals to cleaning 10,000+ rows at Samatrix, auditing logistics in Nairobi at Fracht Kenya, and shipping full-stack software at Grids Apps LLC.","Alongside internships: winning the National Entrepreneurship Challenge 2024 (IIT Bombay), placing Top 4 at BitByBit 48h Hackathon (IIT Roorkee), and leading operations for 1,500+ students at JECRC Incubation Centre.","Four years of compounding execution — ready to ship on day one."]',
+  'notes:["2027 marks graduation in Computer Science & Engineering (AI & ML) at JECRC University. On paper, every semester looks identical.","Measure the timeline by shipped engineering instead: validating 10,000+ rows at Samatrix, auditing international logistics on-site in Nairobi at Fracht Kenya, and building distributed full-stack features at Grids Apps LLC.","Alongside roles: 1st Place at E-Cell IIT Bombay’s National Entrepreneurship Challenge 2024, Top 4 at IIT Roorkee’s BitByBit 48h Hackathon, and operations leadership for 1,500+ students at JECRC Incubation Centre.","Four years of structured execution — ready to contribute from day one."]',
   'calendar speaker notes'
 );
 replaceExact(
   `k=L("2027",{size:176,valign:"middle",raster:1.3,tracking:-.02}),P=L("Every day the same size.",{size:70,valign:"middle",raster:1.3}),C=L(\`Now size each day\nby how much happens in it.\`,{size:68,valign:"middle",leading:1.16,raster:1.3}),A=i.text("12 April: AI that beats the best human researchers",{size:44,font:"textMed",color:Ec,valign:"middle"}),N=i.text("1 July: superintelligence",{size:60,font:"textMed",color:Ec,align:"right",valign:"middle"}),G=i.text(\`One example run, AI Futures Project, November 2026.\nIts authors\\u2019 own medians are later.\`,{x:100,y:992,size:34,font:"text",color:Ec,valign:"middle",leading:1.22}),B=i.text("Then a year fits in a day.",{x:960,y:648,size:84,align:"center",valign:"middle",color:Ec}),ot=i.text("illustration",{x:960,y:730,size:28,font:"text",align:"center",valign:"middle",color:Ec})`,
-  `k=L("2027",{size:176,valign:"middle",raster:1.3,tracking:-.02}),P=L("B.Tech AI & ML · CGPA 8.72.",{size:66,valign:"middle",raster:1.3}),C=L(\`Compounding from classrooms\nto global engineering teams.\`,{size:62,valign:"middle",leading:1.16,raster:1.3}),A=i.text("2025: Samatrix (10K+ rows) & Fracht Kenya (Nairobi)",{size:42,font:"textMed",color:Ec,valign:"middle"}),N=i.text("2026: Grids Apps SDE Intern",{size:56,font:"textMed",color:Ec,align:"right",valign:"middle"}),G=i.text(\`JECRC University (2023–2027) · NEC 2024 Winner (IIT Bombay)\nBitByBit Top 4 (IIT Roorkee) · Incubation Ops Lead (1,500+ students)\`,{x:100,y:992,size:32,font:"text",color:Ec,valign:"middle",leading:1.22}),B=i.text("Four years built into day one.",{x:960,y:648,size:80,align:"center",valign:"middle",color:Ec}),ot=i.text("Jaipur · Nairobi · Remote distributed engineering",{x:960,y:730,size:28,font:"text",align:"center",valign:"middle",color:Ec})`,
+  `k=L("2027",{size:176,valign:"middle",raster:1.3,tracking:-.02}),P=L("B.Tech CSE · AI & ML.",{size:66,valign:"middle",raster:1.3}),C=L(\`From systems foundations\nto cross-border engineering.\`,{size:62,valign:"middle",leading:1.16,raster:1.3}),A=i.text("2025: Samatrix (10K+ rows) & Fracht Kenya (Nairobi)",{size:42,font:"textMed",color:Ec,valign:"middle"}),N=i.text("2026: Grids Apps SDE Intern",{size:56,font:"textMed",color:Ec,align:"right",valign:"middle"}),G=i.text(\`JECRC University (2023–2027) · NEC 2024 Winner (IIT Bombay)\nBitByBit Top 4 (IIT Roorkee) · Incubation Ops Lead (1,500+ students)\`,{x:100,y:992,size:32,font:"text",color:Ec,valign:"middle",leading:1.22}),B=i.text("Four years built into day one.",{x:960,y:648,size:80,align:"center",valign:"middle",color:Ec}),ot=i.text("India · Nairobi · Distributed Engineering · Open to Europe & Global",{x:960,y:730,size:28,font:"text",align:"center",valign:"middle",color:Ec})`,
   'calendar kinetic overlays'
 );
 
@@ -430,7 +430,7 @@ replaceExact(
 );
 replaceExact(
   'for(let U=Eh.length;U<Eh.length+16;U++){let j=x(U,0);j.material=v}',
-  '{let _sf=["/assets/story/rising-rajasthan.webp","/assets/story/fracht-nairobi.webp","/assets/story/iit-roorkee.webp","/assets/story/amit-jain.webp","/assets/story/shantanu-naidu.webp","/assets/story/sanjeev-kapoor.webp"],_tl=new ba;for(let U=Eh.length;U<Eh.length+16;U++){if(U<Eh.length+6){let _m=x(U,1);_tl.load(_sf[U-Eh.length],J=>{J.colorSpace=Mn;J.anisotropy=8;_m.material.uniforms.tA.value=J})}else{let j=x(U,0);j.material=v}}}',
+  '{let _sf=["/assets/story/rising-rajasthan.webp","/assets/story/fracht-nairobi.webp","/assets/story/iit-roorkee.webp","/assets/story/jecrc-incubation.webp","/assets/story/tata-tribute.webp","/assets/story/amit-jain.webp","/assets/story/shantanu-naidu.webp","/assets/story/sanjeev-kapoor.webp"],_tl=new ba;for(let U=Eh.length;U<Eh.length+16;U++){if(U<Eh.length+8){let _m=x(U,1);_tl.load(_sf[U-Eh.length],J=>{J.colorSpace=Mn;J.anisotropy=8;_m.material.uniforms.tA.value=J})}else{let j=x(U,0);j.material=v}}}',
   'pile golden-hour 3D story photo monument frames in front of camera'
 );
 

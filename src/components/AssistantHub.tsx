@@ -74,7 +74,7 @@ function buildLocalFallbackReply(message: string): AssistantResponse {
   const q = message.toLowerCase();
   if (/resume|cv|pdf|hire|recruit/.test(q)) {
     return {
-      reply: `Kartikay Srivastava is a B.Tech CSE (AI & ML) undergraduate at JECRC University (CGPA 8.72/10, Class of 2027) with 3 engineering/data roles (Grids Apps LLC, Fracht Kenya, Samatrix) and 6 shipped systems. Opening the official SDE Résumé now.`,
+      reply: `Kartikay Srivastava is a Software Engineer (B.Tech CSE — AI & ML, Class of 2027) with 3 cross-border engineering & operations roles (Grids Apps LLC, Fracht Kenya, Samatrix) and 6 verifiable systems. Open to European & global engineering roles — opening his Curriculum Vitae now.`,
       navigateTo: 'story',
       openResume: true,
     };
@@ -469,7 +469,7 @@ export default function AssistantHub({
                         }}
                         className="min-h-9 shrink-0 rounded-full border border-white/15 bg-white/[0.05] px-3 text-[11px] font-semibold text-bone transition hover:border-[#38bdf8]/45"
                       >
-                        ◈ 6 Photo Stories
+                        ◈ 8 Photo Stories
                       </button>
                       <button
                         type="button"

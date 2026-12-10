@@ -6,10 +6,10 @@ import { EASE, SectionHeading, Tilt } from './fx';
 export default function About() {
   const [activeQ, setActiveQ] = useState<number | null>(0);
   const facts = [
-    { k: 'Degree', v: 'B.Tech · CSE (AI & ML)', s: `${education[0].school} · ${education[0].score}` },
+    { k: 'Degree', v: 'B.Tech · CSE (AI & ML)', s: `${education[0].school} · ${education[0].period}` },
     { k: 'Current role', v: experience[0].role, s: `${experience[0].company} · ${experience[0].period}` },
-    { k: 'Focus', v: 'Full-stack & backend', s: 'Python · TypeScript · Node.js' },
-    { k: 'Based in', v: profile.location, s: 'India' },
+    { k: 'Focus', v: 'Backend, Full-Stack & Bounded AI', s: 'Python · TypeScript · PostgreSQL' },
+    { k: 'Availability', v: 'Open to Europe & Global Roles', s: 'Based in Jaipur, India' },
   ];
 
   return (

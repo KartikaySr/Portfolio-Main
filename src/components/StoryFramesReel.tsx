@@ -41,16 +41,16 @@ export default function StoryFramesReel() {
             Fieldwork, Podiums &amp; Builder Encounters
           </h3>
           <p className="mt-1 max-w-xl text-xs leading-relaxed text-mist sm:text-sm">
-            Six real rooms — from international freight desks in Nairobi and 48-hour IIT hackathons to conversations with India’s iconic builders.
+            Eight documented moments — spanning international logistics operations in Nairobi, national hackathons, clean-energy expos, and conversations with founders.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['all', 'All 6 Sheets'],
-              ['fieldwork', 'Fieldwork & Podiums (3)'],
-              ['encounter', 'Builder Encounters (3)'],
+              ['all', 'All 8 Frames'],
+              ['fieldwork', 'Fieldwork & Institutions (4)'],
+              ['encounter', 'Inspiration & Encounters (4)'],
             ] as const
           ).map(([id, label]) => (
             <button

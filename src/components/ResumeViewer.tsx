@@ -48,9 +48,9 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
           </div>
           <dl className="light-divider-grid mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/10 text-center">
             {[
-              { v: education[0].score.replace('CGPA ', ''), k: 'CGPA' },
-              { v: String(projects.length), k: 'Case studies' },
-              { v: String(certifications.length), k: 'Certs' },
+              { v: `0${experience.length}`, k: 'Roles' },
+              { v: `0${projects.length}`, k: 'Systems' },
+              { v: String(certifications.length), k: 'Credentials' },
             ].map((s) => (
               <div key={s.k} className="bg-ink-2 px-2 py-4">
                 <dd className="font-display text-3xl leading-none text-bone">{s.v}</dd>

@@ -7,3 +7,5 @@ dist
 !.env.example
 /Portfolio_Main_Zip/
 /*.zip
+/*.png
+

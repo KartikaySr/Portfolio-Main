@@ -54,8 +54,8 @@ const STORY_CHAPTERS: ChapterMeta[] = [
     summary: 'Opens with Kartikay’s portrait and flat bullets, then shatters the static slide into 3D engineering.',
     accent: '#38bdf8',
     defaultTab: 'profile',
-    contextLabel: 'Kartikay Srivastava · B.Tech CSE (AI & ML) · CGPA 8.72/10',
-    tags: ['Jaipur, India', 'JECRC University', 'Full-Stack · AI/ML'],
+    contextLabel: 'Kartikay Srivastava · Software Engineer (Full-Stack & Bounded AI)',
+    tags: ['Open to Europe & Global', 'B.Tech AI & ML', 'Full-Stack · AI'],
   },
   {
     id: 'tower',
@@ -65,8 +65,8 @@ const STORY_CHAPTERS: ChapterMeta[] = [
     summary: 'Ascends a 3D ribbon tower from CS foundations through internships to six shipped architectures.',
     accent: '#ff6b4a',
     defaultTab: 'journey',
-    contextLabel: '2019–2027 Climb · 3 Internships · 6 Systems · Class of 2027',
-    tags: ['8.72 CGPA', '3 Roles', '6 Case Studies'],
+    contextLabel: '2019–2027 Climb · 3 Cross-Border Roles · 6 Shipped Systems',
+    tags: ['3 Roles', '6 Case Studies', '236 Tests'],
   },
   {
     id: 'boat',
@@ -228,7 +228,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
     total: 13,
     title: '01 · River View — Kartikay Srivastava',
     notes:
-      'I am Kartikay Srivastava — a Jaipur-based Software Engineer and B.Tech CSE (AI & ML) undergraduate at JECRC University (CGPA 8.72/10). Most portfolios hand you a static list of bullets.',
+      'I am Kartikay Srivastava — a Software Engineer specializing in full-stack systems, backend architecture, and bounded applied AI. Most portfolios hand you a static list of bullets.',
     auto: false,
     muted: false,
     progress: 0,
@@ -258,16 +258,18 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
     })(),
   );
 
-  // Sync featured real-world photograph smoothly with the current River View chapter
+  // Sync featured real-world photograph smoothly with the current River View chapter (all 8 frames)
   useEffect(() => {
     const map: Record<string, number> = {
       office: 0, // Rising Rajasthan Podium
       boat: 1, // Fracht Nairobi Field Ops
+      dominoes: 4, // Tata Power Clean Energy Tribute (pairs with GridForge-AI!)
       calendar: 2, // IIT Roorkee BitByBit Top 4
-      selectall: 3, // With Amit Jain
-      futures: 4, // With Shantanu Naidu
-      pile: 5, // With Sanjeev Kapoor
-      questions: 5,
+      lamp: 3, // JECRC Incubation Centre Leadership
+      selectall: 5, // With Amit Jain
+      futures: 6, // With Shantanu Naidu
+      pile: 7, // With Sanjeev Kapoor
+      questions: 7,
     };
     if (deckState.scene in map) {
       setStagePhotoIdx(map[deckState.scene]);
@@ -521,7 +523,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
       {/* Full-window 60fps WebGL2 3D River View Engine (cache-busted for fresh 3D story frames) */}
       <iframe
         ref={iframeRef}
-        src="/the-last-boring-portfolio.html?quick&v=river3"
+        src="/the-last-boring-portfolio.html?quick&v=river4"
         title="Kartikay Srivastava — River View 3D Interactive Story"
         className="story-pro-stage-frame"
         allow="autoplay; fullscreen"
@@ -651,9 +653,9 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               setDossierTab('frames');
               setDossierOpen(true);
             }}
-            title="Inspect all 6 real-world fieldwork & builder encounter photos"
+            title="Inspect all 8 real-world fieldwork & builder encounter photos"
           >
-            <span>◈ Photos (6)</span>
+            <span>◈ Photos ({storyFrames.length})</span>
           </button>
 
           <button
@@ -1177,7 +1179,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                           setDossierOpen(true);
                         }}
                       >
-                        All 6 ↗
+                        All {storyFrames.length} ↗
                       </button>
                     </div>
                   </div>
@@ -1191,7 +1193,7 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
               onClick={() => setStagePhotoOpen(true)}
               title="Show live fieldwork & encounter photo card"
             >
-              <span>◈ Show Photo ({stagePhotoIdx + 1}/6)</span>
+              <span>◈ Show Photo ({stagePhotoIdx + 1}/{storyFrames.length})</span>
             </button>
           )}
         </div>
@@ -1430,11 +1432,11 @@ export default function StoryProMode({ onBack }: StoryProModeProps) {
                 </div>
               )}
 
-              {/* TAB 1B: 6 REAL-WORLD FIELDWORK & BUILDER ENCOUNTER FRAMES */}
+              {/* TAB 1B: 8 REAL-WORLD FIELDWORK & BUILDER ENCOUNTER FRAMES */}
               {dossierTab === 'frames' && (
                 <div style={{ display: 'grid', gap: 18 }}>
                   <p style={{ margin: 0, fontSize: 14, color: '#b9c3d4', maxWidth: 820, lineHeight: 1.6 }}>
-                    Real-world fieldwork, national podiums, and conversations with iconic Indian builders — the exact 6 frames woven into Chapter 01’s rapid-flip breakout and Chapter 12’s golden-hour 3D monument wall.
+                    Real-world fieldwork, national podiums, clean-energy expos, and builder encounters — the exact 8 frames woven into Chapter 01’s rapid-flip breakout and Chapter 12’s golden-hour 3D monument wall.
                   </p>
                   <div className="story-pro-cards-grid">
                     {storyFrames.map((frame) => (
